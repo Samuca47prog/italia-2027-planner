@@ -78,6 +78,33 @@
 @media(max-width:850px){.transport-map-layout,.transport-hotels{grid-template-columns:1fr}}
 @media(max-width:520px){.transport-summary{grid-template-columns:1fr}.transport-leg{grid-template-columns:1fr;gap:3px}.transport-map{height:320px}}
 
+
+.football-notice{font-size:13px;margin-bottom:14px}
+.football-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0}
+.football-summary>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px}
+.football-summary strong{display:block;font:normal 25px Georgia,serif}
+.football-summary span{font-size:12px;color:var(--muted)}
+.football-section-head{margin:23px 0 12px}
+.football-section-head h3{margin:0 0 5px;font:normal 25px Georgia,serif}
+.football-matches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.football-match{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px;display:flex;flex-direction:column;gap:7px}
+.football-match h3{font:normal 21px Georgia,serif;margin:0}
+.football-match .football-day{font-weight:700;color:var(--green);font-size:12px}
+.football-match .football-stadium{font-size:12px;color:var(--muted)}
+.football-match .football-fit{font-size:12px;border-radius:8px;padding:8px;background:#eef3ed}
+.football-match .football-fit.caution{background:#fff4df}
+.football-match p{font-size:12px;color:var(--muted);margin:0}
+.football-match .football-price{font-size:13px;font-weight:650;margin-top:auto}
+.football-match .football-actions{display:flex;gap:10px;flex-wrap:wrap}
+.football-match .football-actions a,.football-links a{font-size:12px;font-weight:650}
+.football-inputs{display:grid;grid-template-columns:2fr 1fr 1fr;gap:13px}
+.football-costs{display:flex;align-items:baseline;gap:15px;flex-wrap:wrap;padding:17px;margin:15px 0;border-radius:11px;background:#f1f6f2}
+.football-costs strong{font:normal 30px Georgia,serif}
+.football-costs span{color:var(--muted);font-size:13px}
+.football-links{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+@media(max-width:900px){.football-matches{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.football-matches,.football-summary,.football-inputs{grid-template-columns:1fr}}
+
 </style>
 
 
@@ -186,7 +213,7 @@
 <body>
 <header class="hero"><div class="hero-inner"><div class="kicker">Nosso planejamento de viagem</div><h1>Itália, fevereiro de 2027</h1><p>Roma, Florença, Bolonha, Pisa e Milão. GSKO UiPath de 8 a 12/02; viagem particular de 12 a 21/02, com Florença a partir de 14/02. Ida por Roma em 08/02; volta por Roma em 21/02, chegando a POA em 22/02.</p><div class="hero-chips"><span>📅 12–21 de fevereiro</span><span>🛏️ 9 noites</span><span>👥 2 viajantes</span><span>🚆 Trem entre cidades</span><span>✈️ Ida e volta por Roma</span></div></div></header>
 <main class="shell">
-<nav class="nav" aria-label="Seções"><button class="tab active" data-tab="visao">Visão geral</button><button class="tab" data-tab="roteiro">Roteiro diário</button><button class="tab" data-tab="voos">✈️ Voos</button><button class="tab" data-tab="atracoes">📸 Guia de atrações</button><button class="tab" data-tab="mapa">🗺️ Mapa da viagem</button><button class="tab" data-tab="reservas">Hospedagens e reservas</button><button class="tab" data-tab="transportes">🚆 Transportes</button><button class="tab" data-tab="previsao">📊 Previsão por dia</button><button class="tab" data-tab="financeiro">Orçamento e gastos</button></nav>
+<nav class="nav" aria-label="Seções"><button class="tab active" data-tab="visao">Visão geral</button><button class="tab" data-tab="roteiro">Roteiro diário</button><button class="tab" data-tab="voos">✈️ Voos</button><button class="tab" data-tab="atracoes">📸 Guia de atrações</button><button class="tab" data-tab="mapa">🗺️ Mapa da viagem</button><button class="tab" data-tab="reservas">Hospedagens e reservas</button><button class="tab" data-tab="transportes">🚆 Transportes</button><button class="tab" data-tab="futebol">⚽ Futebol</button><button class="tab" data-tab="previsao">📊 Previsão por dia</button><button class="tab" data-tab="financeiro">Orçamento e gastos</button></nav>
 <div class="exchange-bar" id="exchangeBar">
   <div class="exchange-heading"><strong>💶 Conversão EUR → BRL</strong><span>Cada preço em euros mostra sua estimativa em reais ao lado.</span></div>
   <label class="exchange-field" for="eurRate">€ 1 = R$ <input id="eurRate" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" value="6.20" aria-label="Cotação do euro em reais"></label>
@@ -381,6 +408,26 @@
  </div>
  <div class="transport-section-title"><h3>Hospedagens × transporte</h3><p class="sub">Compare os locais de chegada e saída com as opções de hospedagem que você salvou.</p></div>
  <div id="transportHotels" class="transport-hotels"></div>
+</section>
+
+
+<section id="futebol" class="panel hidden">
+ <div class="head-row"><div><h2>⚽ Futebol na Itália</h2><p class="sub">Partidas possíveis durante a viagem, preços de referência para dois ingressos e encaixe conforme as noites em cada cidade.</p></div><span class="pill">Serie A · fevereiro de 2027</span></div>
+ <div class="card pad football-notice"><strong>Atenção:</strong> as rodadas são conhecidas, mas datas exatas, horários, preços e disponibilidade podem mudar. Não compre deslocamentos ou ingressos com base apenas na data provisória. Compras somente pelos canais oficiais.</div>
+ <div class="football-summary" id="footballSummary"></div>
+ <div class="football-section-head"><h3>Jogos para acompanhar</h3><p class="sub">O indicador de encaixe considera a distribuição atual de noites da aba Hospedagens e o voo de volta.</p></div>
+ <div id="footballMatches" class="football-matches"></div>
+ <div class="football-section-head"><h3>Simulador de ingressos</h3><p class="sub">Estime o custo para duas pessoas; valores não são cotações de ingressos disponíveis.</p></div>
+ <div class="card pad">
+  <div class="football-inputs">
+   <div class="field"><label for="footballGame">Partida</label><select id="footballGame" onchange="renderFootballCosts()"><option value="roma">Roma × Parma</option><option value="lazio">Lazio × Napoli</option><option value="inter">Inter × Milan (clássico)</option></select></div>
+   <div class="field"><label for="footballPrice">Valor por ingresso (€)</label><input id="footballPrice" type="number" min="1" max="2000" step="5" value="65" oninput="setFootballPrice(this.value)"></div>
+   <div class="field"><label for="footballPeople">Quantidade de ingressos</label><input id="footballPeople" type="number" min="1" max="8" step="1" value="2" oninput="setFootballPeople(this.value)"></div>
+  </div>
+  <div id="footballCosts" class="football-costs" aria-live="polite"></div>
+  <p class="note">Este valor é uma simulação separada e <strong>não é adicionado automaticamente</strong> ao orçamento da viagem. Para incluí-lo na previsão, ajuste a categoria Passeios ou registre a despesa depois da compra.</p>
+ </div>
+ <div class="card pad section"><h3>Antes de comprar</h3><p class="sub">Prefira a venda oficial, confira as regras de identificação nominal e confirme o horário definitivo antes de mudar trem ou hospedagem.</p><div class="football-links"><a href="https://www.asroma.com/en/tickets/men" target="_blank" rel="noopener noreferrer">Ingressos da Roma ↗</a><a href="https://www.sslazio.it/it/biglietteria/matches" target="_blank" rel="noopener noreferrer">Ingressos da Lazio ↗</a><a href="https://www.inter.it/en/tickets" target="_blank" rel="noopener noreferrer">Ingressos da Inter ↗</a><a href="https://www.legaseriea.it/" target="_blank" rel="noopener noreferrer">Calendário da Serie A ↗</a></div></div>
 </section>
 
 <section id="previsao" class="panel hidden">
@@ -736,7 +783,53 @@ function renderTransports(){
  renderTransportLegs();renderTransportHotels();renderTransportMap();
 }
 
-function showTab(name){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='atracoes')renderAttractions();if(name==='previsao')renderDailyBudget();if(name==='reservas')renderHotelPlanner();if(name==='transportes')renderTransports();if(name==='mapa')initTravelMap();window.scrollTo({top:0,behavior:'smooth'});}document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+// Preços são referências aproximadas da temporada 2026/27, não bilhetes à venda.
+const FOOTBALL_MATCHES=[
+ {id:'roma',home:'Roma',away:'Parma',city:'Roma',venue:'Stadio Olimpico',round:14,dates:'13–14/02 (rodada)',low:30,high:160,defaultPrice:65,official:'https://www.asroma.com/en/tickets/men',note:'É nossa melhor possibilidade em Roma antes de seguir para Florença. O horário definitivo pode exigir mudar o trem de 14/02.'},
+ {id:'lazio',home:'Lazio',away:'Napoli',city:'Roma',venue:'Stadio Olimpico',round:21,dates:'20–21/02 (rodada)',low:25,high:190,defaultPrice:85,official:'https://www.sslazio.it/it/biglietteria/matches',note:'Vocês retornam a Roma em 20/02, mas o voo de 21/02 às 21h50 exige muita cautela se o jogo cair no domingo.'},
+ {id:'inter',home:'Inter',away:'Milan',city:'Milão',venue:'San Siro',round:14,dates:'13–14/02 (rodada)',low:30,high:240,defaultPrice:130,official:'https://www.inter.it/en/tickets',note:'Clássico de Milão. Não encaixa no roteiro atual: a hospedagem em Milão começa em 18/02.'}
+];
+let footballSelected='roma',footballPrice=65,footballPeople=2;
+function footballFit(game){
+ const b=state.lodgingPlan.bounds;
+ if(game.id==='roma'){
+  if(b[1]>14)return {ok:true,text:'Boa possibilidade: ainda estarão em Roma durante a rodada, sujeito ao horário oficial.'};
+  if(b[1]===14)return {ok:false,text:'Possível, com atenção: a saída para Florença em 14/02 pode conflitar com o jogo no domingo.'};
+  return {ok:false,text:'Risco alto: vocês sairão de Roma antes da data-base da rodada.'};
+ }
+ if(game.id==='lazio'){
+  if(b[3]>20)return {ok:false,text:'O cenário atual ainda estaria em Milão em 20/02; dependerá da data oficial.'};
+  return {ok:false,text:'Possível em Roma, mas com risco: se ocorrer em 21/02, considerar o voo das 21h50 e o trânsito até FCO.'};
+ }
+ return {ok:false,text:b[2]<=14&&b[3]>14?'Pode encaixar após mudança grande na distribuição de noites, confirme a data do clássico.':'Não encaixa no roteiro atual. Milão está prevista para 18–20/02, depois desta rodada.'};
+}
+function renderFootball(){
+ const el=document.getElementById('footballMatches');if(!el)return;
+ const rate=Number(state.exchangeRate)||6.20;
+ document.getElementById('footballSummary').innerHTML=[
+  ['3','partidas para acompanhar'],
+  ['€ 60–160','meta para 2 ingressos em partida comum'],
+  [brlFormatter.format(120*rate),'exemplo: 2 × €60, câmbio atual']
+ ].map(([v,t])=>'<div><strong>'+v+'</strong><span>'+t+'</span></div>').join('');
+ el.innerHTML=FOOTBALL_MATCHES.map(g=>{
+  const fit=footballFit(g);
+  const price='€ '+g.low+'–'+g.high+' / pessoa';
+  return '<article class="football-match"><span class="football-day">'+g.dates+' · horário a confirmar</span><h3>'+esc(g.home)+' × '+esc(g.away)+'</h3><div class="football-stadium">🏟️ '+esc(g.venue)+' · '+esc(g.city)+'</div><div class="football-fit '+(fit.ok?'':'caution')+'">'+esc(fit.text)+'</div><p>'+esc(g.note)+'</p><div class="football-price">Estimativa: '+price+'<br><small class="muted">Para 2: € '+(g.low*2)+'–'+(g.high*2)+' • '+brlFormatter.format(g.low*2*rate)+'–'+brlFormatter.format(g.high*2*rate)+'</small></div><div class="football-actions"><a target="_blank" rel="noopener noreferrer" href="'+g.official+'">Ingressos oficiais ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.legaseriea.it/">Conferir data ↗</a></div></article>';
+ }).join('');
+ const select=document.getElementById('footballGame');if(select){select.value=footballSelected;document.getElementById('footballPrice').value=footballPrice;document.getElementById('footballPeople').value=footballPeople;}
+ renderFootballCosts();
+}
+function setFootballPrice(value){const v=Number(value);if(Number.isFinite(v)&&v>=1&&v<=2000)footballPrice=v;renderFootballCosts();}
+function setFootballPeople(value){const v=Number(value);if(Number.isInteger(v)&&v>=1&&v<=8)footballPeople=v;renderFootballCosts();}
+function renderFootballCosts(){
+ const game=document.getElementById('footballGame');const box=document.getElementById('footballCosts');if(!game||!box)return;
+ if(game.value!==footballSelected){footballSelected=game.value;footballPrice=FOOTBALL_MATCHES.find(g=>g.id===footballSelected)?.defaultPrice||65;document.getElementById('footballPrice').value=footballPrice;}
+ const total=footballPrice*footballPeople,rate=Number(state.exchangeRate)||6.20;
+ box.innerHTML='<strong>'+eur(total)+'</strong><span>≈ '+brlFormatter.format(total*rate)+' para '+footballPeople+' ingresso(s) · '+eur(footballPrice)+' por pessoa</span>';
+}
+
+function showTab(name){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='atracoes')renderAttractions();if(name==='previsao')renderDailyBudget();if(name==='reservas')renderHotelPlanner();if(name==='transportes')renderTransports();if(name==='futebol')renderFootball();if(name==='mapa')initTravelMap();window.scrollTo({top:0,behavior:'smooth'});}document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 
 function toggleAttraction(id,value){state.attractions=state.attractions||{};state.attractions[id]=value;save();renderAttractions();}
 function setAttractionRating(id,value){state.attractionRatings=state.attractionRatings||{};if(value){state.attractionRatings[id]=value;}else{delete state.attractionRatings[id];}save();renderAttractions();}
@@ -1122,7 +1215,7 @@ function setExchangeRate(rate){
  state.exchangeRate=v;
  document.getElementById('eurRate').value=v.toFixed(2);
  document.getElementById('exchangeRateStatus').textContent='Cotação personalizada: € 1 = '+brlFormatter.format(v)+' • salva no navegador e no backup';
- save();renderDailyBudget();renderHotelPlanner();scheduleEuroConversions();
+ save();renderDailyBudget();renderHotelPlanner();renderFootball();scheduleEuroConversions();
 }
 function initEuroConversion(){
  const input=document.getElementById('eurRate');
@@ -1135,6 +1228,6 @@ function initEuroConversion(){
  scheduleEuroConversions();
 }
 
-function renderAll(){renderTransports();renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
+function renderAll(){renderFootball();renderTransports();renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
 let attractionDaySelect=document.getElementById('attractionDay');attractionDaySelect.innerHTML='<option value="all">Todos os dias</option>'+DAYS.map(d=>`<option value="${d.date}">${esc(d.short)} · ${esc(d.place)}</option>`).join('');let dateSelect=document.getElementById('expenseDate');dateSelect.innerHTML=DAYS.map(d=>`<option value="${d.date}">${d.short} · ${esc(d.place)}</option>`).join('');document.getElementById('expenseCategory').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('expenseName').value.trim();let amount=Number(document.getElementById('expenseAmount').value);if(!name||!(amount>0))return;if(editingExpenseId){let target=state.expenses.find(x=>x.id===editingExpenseId);if(target){Object.assign(target,{name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}}else{state.expenses.push({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}save();renderAll();cancelExpenseEdit();dateSelect.value='2027-02-12';document.getElementById('expenseName').focus()});document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.estimates||!Array.isArray(data.expenses))throw Error('Formato inválido');if(!confirm('Importar dados substituirá os valores e lançamentos atuais. Continuar?'))return;state={estimates:{...initial().estimates,...data.estimates},exchangeRate:(Number(data.exchangeRate)>0?Number(data.exchangeRate):6.20),tasks:data.tasks||{},expenses:data.expenses.filter(x=>x&&typeof x.name==='string'&&Number.isFinite(Number(x.amount))&&DAYS.some(d=>d.date===x.date)),attractions:data.attractions||{},attractionRatings:data.attractionRatings||{},dailyOverrides:data.dailyOverrides||{},lodgingPlan:data.lodgingPlan||null,hotelCandidates:Array.isArray(data.hotelCandidates)?data.hotelCandidates:[]};if(validHotelPlan(state.lodgingPlan))syncLodgingBudget();else state.lodgingPlan=hotelDefaultPlan();save();renderAll();alert('Dados importados com sucesso.')}catch(err){alert('Não foi possível importar: arquivo inválido.')}finally{e.target.value=''}});document.getElementById('hotelCandidateForm').addEventListener('submit',saveHotelCandidate);document.getElementById('hcPrice').addEventListener('input',renderHotelPriceCompare);document.getElementById('hcStay').addEventListener('change',renderHotelPriceCompare);if(state.estimates.hotel===1430 || state.estimates.hotel===1420){syncLodgingBudget();}renderAll();initEuroConversion();
 </script></body></html>
