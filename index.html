@@ -40,6 +40,44 @@
 
 @media(max-width:700px){.attraction-carousel{height:275px}}
 .attraction-carousel img{object-position:center 42%;transition:opacity .2s ease}
+
+.transport-warning{margin-bottom:15px;font-size:13px}
+.transport-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
+.transport-summary>div{border:1px solid var(--line);border-radius:12px;background:#fff;padding:15px}
+.transport-summary strong{font:normal 25px Georgia,serif;display:block}
+.transport-summary span{color:var(--muted);font-size:12px}
+.transport-section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:26px 0 12px;flex-wrap:wrap}
+.transport-section-title h3{font:normal 25px Georgia,serif;margin:0}
+.transport-section-title .sub{flex-basis:100%;margin:0}
+.transport-legs{display:grid;gap:10px}
+.transport-leg{background:#fff;border:1px solid var(--line);padding:16px 18px;border-radius:12px;display:grid;grid-template-columns:105px 1fr;gap:13px}
+.transport-leg-date{font-weight:800;color:var(--green);font-size:13px}
+.transport-leg-date small{display:block;font-weight:normal;color:var(--muted);margin-top:4px}
+.transport-leg h4{font-size:16px;margin:0 0 7px}
+.transport-leg p{margin:3px 0;font-size:13px;color:var(--muted)}
+.transport-leg .transport-stops{color:var(--ink);font-weight:650;font-size:14px}
+.transport-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:12px}
+.transport-actions a{font-weight:650}
+.transport-map-tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.transport-map-tabs button{padding:8px 12px;border:1px solid #b9cdc1;background:#fff;color:var(--green);border-radius:9px}
+.transport-map-tabs button.active{background:var(--green);color:#fff}
+.transport-map-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(270px,1fr);gap:18px}
+.transport-map{height:375px;background:#e5eee8;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.transport-map iframe{display:block;width:100%;height:100%;border:0}
+.transport-map .leaflet-container{height:100%;width:100%}
+.transport-stations{display:grid;align-content:start;gap:10px}
+.transport-station{padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.transport-station strong{font-size:13px}
+.transport-station p{font-size:12px;color:var(--muted);margin:5px 0}
+.transport-station button{padding:5px 8px;background:#eef5f0;color:var(--green);border:1px solid #c1d7c9;border-radius:8px;font-size:12px}
+.transport-hotels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.transport-hotel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+.transport-hotel h4{font-size:16px;margin:0 0 7px}
+.transport-hotel p{font-size:12px;color:var(--muted);margin:6px 0}
+.transport-hotel .transport-option{margin:7px 0;padding:8px;background:#f3f7f3;border-radius:9px;font-size:12px}
+@media(max-width:850px){.transport-map-layout,.transport-hotels{grid-template-columns:1fr}}
+@media(max-width:520px){.transport-summary{grid-template-columns:1fr}.transport-leg{grid-template-columns:1fr;gap:3px}.transport-map{height:320px}}
+
 </style>
 
 
@@ -148,7 +186,7 @@
 <body>
 <header class="hero"><div class="hero-inner"><div class="kicker">Nosso planejamento de viagem</div><h1>Itália, fevereiro de 2027</h1><p>Roma, Florença, Bolonha, Pisa e Milão. GSKO UiPath de 8 a 12/02; viagem particular de 12 a 21/02, com Florença a partir de 14/02. Ida por Roma em 08/02; volta por Roma em 21/02, chegando a POA em 22/02.</p><div class="hero-chips"><span>📅 12–21 de fevereiro</span><span>🛏️ 9 noites</span><span>👥 2 viajantes</span><span>🚆 Trem entre cidades</span><span>✈️ Ida e volta por Roma</span></div></div></header>
 <main class="shell">
-<nav class="nav" aria-label="Seções"><button class="tab active" data-tab="visao">Visão geral</button><button class="tab" data-tab="roteiro">Roteiro diário</button><button class="tab" data-tab="voos">✈️ Voos</button><button class="tab" data-tab="atracoes">📸 Guia de atrações</button><button class="tab" data-tab="mapa">🗺️ Mapa da viagem</button><button class="tab" data-tab="reservas">Hospedagens e reservas</button><button class="tab" data-tab="previsao">📊 Previsão por dia</button><button class="tab" data-tab="financeiro">Orçamento e gastos</button></nav>
+<nav class="nav" aria-label="Seções"><button class="tab active" data-tab="visao">Visão geral</button><button class="tab" data-tab="roteiro">Roteiro diário</button><button class="tab" data-tab="voos">✈️ Voos</button><button class="tab" data-tab="atracoes">📸 Guia de atrações</button><button class="tab" data-tab="mapa">🗺️ Mapa da viagem</button><button class="tab" data-tab="reservas">Hospedagens e reservas</button><button class="tab" data-tab="transportes">🚆 Transportes</button><button class="tab" data-tab="previsao">📊 Previsão por dia</button><button class="tab" data-tab="financeiro">Orçamento e gastos</button></nav>
 <div class="exchange-bar" id="exchangeBar">
   <div class="exchange-heading"><strong>💶 Conversão EUR → BRL</strong><span>Cada preço em euros mostra sua estimativa em reais ao lado.</span></div>
   <label class="exchange-field" for="eurRate">€ 1 = R$ <input id="eurRate" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" value="6.20" aria-label="Cotação do euro em reais"></label>
@@ -322,6 +360,28 @@
     <p class="note">Informe o valor total anunciado em reais (R$), incluindo taxas quando possível. A previsão original continua em euros (€) e aparece para comparação. Preços e disponibilidade são inseridos por você e não são atualizados automaticamente. O preço salvo corresponde às datas que estavam selecionadas no momento do cadastro. Se mudar as noites, confira novamente a tarifa antes de comparar ou reservar. Marcar “minha escolha” não registra pagamento nem confirmação de reserva. Use “Usar no orçamento” para converter o valor pesquisado em reais para euros na cotação configurada e atualizar a previsão daquela estadia.</p>
   </div>
 </section><h3>Resumo das estadias</h3><div id="lodgings" class="lodgings section"></div><div class="section two"><div class="card pad"><h3>Checklist de reservas</h3><p class="sub">Os itens abaixo mostram as datas originais do roteiro. Se ajustar o cenário no laboratório, confira as novas datas nos cartões antes de reservar.</p><div id="taskProgress"></div><div id="tasks"></div></div><div class="card pad"><h3>Informações úteis</h3><div class="info"><strong>Malas:</strong> levem as malas grandes de Roma para Florença em 14/02. Para Bolonha (16/02) e Pisa (17/02), levem só mochilas; as malas ficam no hotel de Florença. Sigam com as malas para Milão em 18/02 e retornem com elas a Roma em 20/02.</div><div style="height:14px"></div><div class="info"><strong>Datas:</strong> ajuste no laboratório acima. As datas do checklist e da programação são as referências originais; depois de escolher o cenário final, confira as datas de trem e passeios. Na Toscana, priorizem Santa Maria Novella; em Milão, acesso à Milano Centrale.</div><div style="height:14px"></div><div class="info"><strong>Transporte:</strong> ônibus, metrô e trem. Não é necessário alugar carro. Horários e tarifas de fevereiro de 2027 devem ser confirmados antes da compra.</div></div></div></section>
+
+
+<section id="transportes" class="panel hidden">
+ <div class="head-row"><div><h2>🚆 Transportes e estações</h2><p class="sub">Veja onde cada trem chega e quais conexões facilitam a escolha da hospedagem. As datas seguem o laboratório de hospedagens.</p></div><span class="pill">Planejamento · trens não emitidos</span></div>
+ <div class="card pad transport-warning"><strong>Como funciona:</strong> os deslocamentos principais mudam quando você ajusta as noites na aba Hospedagens. Horários e preços dos trens <strong>não estão reservados</strong>; confirme serviços e estações antes de comprar bilhetes.</div>
+ <div class="transport-summary" id="transportSummary"></div>
+ <div class="transport-section-title"><h3>Itinerário de deslocamentos</h3><button class="btn secondary" type="button" onclick="showTab('reservas')">Ajustar noites ↗</button></div>
+ <div id="transportLegs" class="transport-legs"></div>
+ <div class="transport-section-title"><h3>Mapa por cidade</h3><p class="sub">Clique em uma estação para destacá-la no mapa. Os pontos azuis representam transporte público; o mapa usa OpenStreetMap quando disponível.</p></div>
+ <div class="card pad">
+  <div class="transport-map-tabs" id="transportCityTabs"></div>
+  <div class="transport-map-layout">
+   <div class="transport-map-col">
+    <div id="transportCityMap" class="transport-map" role="region" aria-label="Mapa de estações e transporte público"></div>
+    <p class="note">Mapa ilustrativo das estações e pontos principais, não das rotas exatas dos trens ou linhas urbanas. Use o botão de rotas para obter o trajeto atual.</p>
+   </div>
+   <div id="transportStations" class="transport-stations"></div>
+  </div>
+ </div>
+ <div class="transport-section-title"><h3>Hospedagens × transporte</h3><p class="sub">Compare os locais de chegada e saída com as opções de hospedagem que você salvou.</p></div>
+ <div id="transportHotels" class="transport-hotels"></div>
+</section>
 
 <section id="previsao" class="panel hidden">
   <div class="head-row"><div><h2>Previsão de gastos por dia</h2><p class="sub">Compare hospedagem, transporte, alimentação, passeios, taxas e imprevistos. Filtre por período e cidade; os totais refletem somente os dias selecionados.</p></div></div>
@@ -510,7 +570,136 @@ function renderHotelCandidates(){
  }).join(''):'<div class="empty">Nenhuma hospedagem cadastrada nesta seleção. Pesquise uma opção, copie o link e salve no formulário acima.</div>';
 }
 
-function showTab(name){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='atracoes')renderAttractions();if(name==='previsao')renderDailyBudget();if(name==='reservas')renderHotelPlanner();if(name==='mapa')initTravelMap();window.scrollTo({top:0,behavior:'smooth'});}document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+
+// Transporte baseado nas noites de hotel, sem alterações às opções ou valores salvos.
+const TRANSPORT_POINTS={
+ 'Fiumicino Aeroporto':{lat:41.7931,lng:12.2515,city:'Roma',kind:'aeroporto',desc:'Aeroporto FCO; conexão ferroviária para Roma Termini.'},
+ 'Roma Termini':{lat:41.9009,lng:12.5015,city:'Roma',kind:'trem',desc:'Alta velocidade para Florença/Milão e Leonardo Express para FCO. Metrô A e B.'},
+ 'Roma Tiburtina':{lat:41.9093,lng:12.5306,city:'Roma',kind:'trem',desc:'Alternativa de trem de alta velocidade; metrô B.'},
+ 'Colosseo (Metrô B)':{lat:41.8910,lng:12.4914,city:'Roma',kind:'metrô',desc:'Linha B para o centro antigo; acesso ao Coliseu.'},
+ 'Ottaviano (Metrô A)':{lat:41.9090,lng:12.4580,city:'Roma',kind:'metrô',desc:'Linha A para Vaticano e Prati.'},
+ 'Firenze Santa Maria Novella':{lat:43.7765,lng:11.2488,city:'Florença',kind:'trem',desc:'Principal estação para chegar de Roma e sair a Bolonha, Pisa e Milão.'},
+ 'Firenze Campo di Marte':{lat:43.7776,lng:11.2760,city:'Florença',kind:'trem',desc:'Estação alternativa; confirme a estação exata do seu bilhete.'},
+ 'Unità (Tram T2)':{lat:43.7755,lng:11.2495,city:'Florença',kind:'tram',desc:'Região central atendida pelo tram; confira o trajeto vigente.'},
+ 'Bologna Centrale':{lat:44.5051,lng:11.3415,city:'Bolonha',kind:'trem',desc:'Estação principal; deslocamento ao centro histórico a pé ou de ônibus.'},
+ 'Piazza Maggiore':{lat:44.4939,lng:11.3431,city:'Bolonha',kind:'ônibus',desc:'Centro histórico e paradas de ônibus nas proximidades.'},
+ 'Pisa Centrale':{lat:43.7084,lng:10.3987,city:'Pisa',kind:'trem',desc:'Estação regional mais comum vindo de Florença; caminhada ou ônibus até a Torre.'},
+ 'Pisa San Rossore':{lat:43.7248,lng:10.3946,city:'Pisa',kind:'trem',desc:'Estação mais próxima da Torre; verifique se seu serviço atende.'},
+ 'Piazza dei Miracoli':{lat:43.7229,lng:10.3957,city:'Pisa',kind:'ônibus',desc:'Torre de Pisa; conferir transporte urbano nas proximidades.'},
+ 'Milano Centrale':{lat:45.4857,lng:9.2042,city:'Milão',kind:'trem',desc:'Estação principal de chegada de Florença e partida para Roma. Metrô M2/M3.'},
+ 'Milano Porta Garibaldi':{lat:45.4846,lng:9.1875,city:'Milão',kind:'trem',desc:'Estação alternativa em Milão; metrô M2/M5.'},
+ 'Duomo (Metrô M1/M3)':{lat:45.4642,lng:9.1900,city:'Milão',kind:'metrô',desc:'Conexão para o centro histórico, direta da Centrale pela M3.'},
+ 'Cadorna (Metrô M1/M2)':{lat:45.4681,lng:9.1767,city:'Milão',kind:'metrô',desc:'Intercâmbio de metrô e ferrovia regional.'}
+};
+const TRANSPORT_CITY_POINTS={
+ 'Roma':['Roma Termini','Fiumicino Aeroporto','Roma Tiburtina','Colosseo (Metrô B)','Ottaviano (Metrô A)'],
+ 'Florença':['Firenze Santa Maria Novella','Firenze Campo di Marte','Unità (Tram T2)'],
+ 'Bolonha':['Bologna Centrale','Piazza Maggiore'],
+ 'Pisa':['Pisa Centrale','Pisa San Rossore','Piazza dei Miracoli'],
+ 'Milão':['Milano Centrale','Milano Porta Garibaldi','Duomo (Metrô M1/M3)','Cadorna (Metrô M1/M2)']
+};
+const TRANSPORT_HOTEL_STATION=['Roma Termini','Firenze Santa Maria Novella','Milano Centrale','Roma Termini'];
+const TRANSPORT_HOTEL_HINT=[
+ 'Monti / Termini tem acesso fácil ao trem. Prati e Trastevere podem exigir metrô ou táxi com malas.',
+ 'A região Santa Maria Novella e San Lorenzo facilita os dois bate-voltas e o trem para Milão.',
+ 'Centrale facilita chegada e saída; Brera / Duomo exigem metrô ou caminhada maior com bagagem.',
+ 'Termini facilita o Leonardo Express para FCO. Outra alternativa é dormir perto do aeroporto.'
+];
+let transportCity='Roma';
+let transportLeafletMap=null;
+let transportLeafletMarkers=[];
+function transportDate(day){return String(day).padStart(2,'0')+'/02/2027';}
+function transportDayTrips(){
+ const b=state.lodgingPlan.bounds;
+ const from=b[1]+1,to=b[2]-1;
+ const available=[];for(let d=from;d<=to;d++)available.push(d);
+ const chosen=[];
+ for(const [city,target] of [['Bolonha',16],['Pisa',17]]){
+  if(!available.length){chosen.push({city,date:null});continue;}
+  available.sort((x,y)=>Math.abs(x-target)-Math.abs(y-target));
+  const date=available.shift();chosen.push({city,date});
+ }
+ return chosen;
+}
+function transportLegs(){
+ const b=state.lodgingPlan.bounds;
+ const legs=[
+  {date:8,mode:'Aeroporto → centro',from:'Fiumicino Aeroporto',to:'Roma Termini',details:'Leonardo Express · aproximadamente 32 min; chegada do voo 07h05. Confirmar se é necessário ir ao hotel do GSKO.',ticket:false},
+  {date:b[1],mode:'Troca de cidade',from:'Roma Termini',to:'Firenze Santa Maria Novella',details:'Trem de alta velocidade; horário a definir. Considerar check-out e bagagens.',ticket:true},
+  {date:b[2],mode:'Troca de cidade',from:'Firenze Santa Maria Novella',to:'Milano Centrale',details:'Trem de alta velocidade; confirmar estação exata na compra.',ticket:true},
+  {date:b[3],mode:'Troca de cidade',from:'Milano Centrale',to:'Roma Termini',details:'Trem de alta velocidade; dormir em Roma antes do voo.',ticket:true},
+  {date:21,mode:'Centro → aeroporto',from:'Roma Termini',to:'Fiumicino Aeroporto',details:'Leonardo Express · aproximadamente 32 min. Voo internacional previsto às 21h50: chegar ao aeroporto com boa antecedência.',ticket:false}
+ ];
+ for(const trip of transportDayTrips()){
+  if(trip.date===null)continue;
+  const to=trip.city==='Bolonha'?'Bologna Centrale':'Pisa Centrale';
+  legs.push({date:trip.date,mode:'Bate-volta',from:'Firenze Santa Maria Novella',to,details:trip.city==='Bolonha'?'Trem para Bolonha; explore o centro e volte a Florença no mesmo dia.':'Regional para Pisa; Pisa San Rossore pode ser mais próxima da Torre, mas depende da linha.',ticket:true,returnTrip:true});
+ }
+ return legs.sort((x,y)=>x.date-y.date||({'Aeroporto → centro':0,'Troca de cidade':1,'Bate-volta':2,'Centro → aeroporto':3}[x.mode]||0)-({'Aeroporto → centro':0,'Troca de cidade':1,'Bate-volta':2,'Centro → aeroporto':3}[y.mode]||0));
+}
+function transportMapsSearch(from,to){
+ return 'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(from+', Italia')+'&destination='+encodeURIComponent(to+', Italia')+'&travelmode=transit';
+}
+function renderTransportLegs(){
+ const legs=transportLegs(),b=state.lodgingPlan.bounds;
+ document.getElementById('transportSummary').innerHTML=[
+  [String(legs.length),'deslocamentos planejados'],
+  [String(legs.filter(l=>l.mode==='Troca de cidade').length),'trocas entre cidades'],
+  [String(transportDayTrips().filter(l=>l.date!==null).length)+' / 2','bate-voltas possíveis']
+ ].map(([v,label])=>'<div><strong>'+v+'</strong><span>'+label+'</span></div>').join('');
+ const missing=transportDayTrips().filter(x=>x.date===null);
+ document.getElementById('transportLegs').innerHTML=(missing.length?'<div class="card pad" style="border-color:#d6ab75">⚠ A estadia de Florença está curta para incluir todos os bate-voltas em dias inteiros: '+missing.map(x=>x.city).join(', ')+'. Ajuste as noites em Hospedagens.</div>':'')+
+ legs.map(l=>{
+  const route=l.returnTrip?l.from+' → '+l.to+' → '+l.from:l.from+' → '+l.to;
+  return '<article class="transport-leg"><div class="transport-leg-date">'+transportDate(l.date)+'<small>'+esc(l.mode)+'</small></div><div><h4>'+esc(route)+'</h4><div class="transport-stops">🚉 '+esc(l.from)+' → '+esc(l.to)+'</div><p>'+esc(l.details)+'</p><div class="transport-actions"><a target="_blank" rel="noopener noreferrer" href="'+transportMapsSearch(l.from,l.to)+'">Ver trajeto no Google Maps ↗</a>'+(l.ticket?'<a target="_blank" rel="noopener noreferrer" href="https://www.trenitalia.com/">Pesquisar horários e bilhetes ↗</a>':'')+'</div></div></article>';
+ }).join('');
+}
+function renderTransportMap(){
+ const tabs=document.getElementById('transportCityTabs');if(!tabs)return;
+ tabs.innerHTML=Object.keys(TRANSPORT_CITY_POINTS).map(c=>'<button type="button" class="'+(c===transportCity?'active':'')+'" onclick="setTransportCity('+JSON.stringify(c).replace(/"/g,'&quot;')+')">'+esc(c)+'</button>').join('');
+ const stationNames=TRANSPORT_CITY_POINTS[transportCity];
+ document.getElementById('transportStations').innerHTML=stationNames.map(name=>{
+  const p=TRANSPORT_POINTS[name];
+  return '<div class="transport-station"><strong>'+esc(name)+'</strong><p>'+esc(p.desc)+'</p><button type="button" onclick="focusTransportStation('+JSON.stringify(name).replace(/"/g,'&quot;')+')">📍 Destacar no mapa</button> · <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' Italia')+'">Google Maps ↗</a></div>';
+ }).join('');
+ showTransportMapPoints();
+}
+function setTransportCity(city){if(!TRANSPORT_CITY_POINTS[city])return;transportCity=city;renderTransportMap();}
+function focusTransportStation(name){const p=TRANSPORT_POINTS[name];if(!p)return;showTransportMapPoints(name);}
+function showTransportMapPoints(focus){
+ const box=document.getElementById('transportCityMap');if(!box)return;
+ const points=TRANSPORT_CITY_POINTS[transportCity].map(n=>({name:n,...TRANSPORT_POINTS[n]}));
+ // Static OpenStreetMap iframe always works as a fallback when CDN scripts aren't available.
+ const p=TRANSPORT_POINTS[focus]||points[0];
+ const delta=transportCity==='Roma'?.09:.034;
+ const bbox=[p.lng-delta,p.lat-delta/2,p.lng+delta,p.lat+delta/2].join(',');
+ const iframe=document.createElement('iframe');
+ iframe.title='OpenStreetMap · '+transportCity+' · '+p.name;
+ iframe.loading='lazy';iframe.referrerPolicy='no-referrer';
+ iframe.src='https://www.openstreetmap.org/export/embed.html?bbox='+encodeURIComponent(bbox)+'&layer=mapnik&marker='+encodeURIComponent(p.lat+','+p.lng);
+ box.replaceChildren(iframe);
+ const caption=document.createElement('div');caption.style.cssText='position:absolute;bottom:8px;left:8px;background:#fff;padding:5px 9px;border-radius:6px;font-size:11px;box-shadow:0 1px 5px #0002';caption.textContent='📍 '+p.name;
+ box.style.position='relative';box.appendChild(caption);
+}
+function renderTransportHotels(){
+ const el=document.getElementById('transportHotels');if(!el)return;
+ const b=state.lodgingPlan.bounds;
+ el.innerHTML=HOTEL_KEYS.map((key,i)=>{
+  const station=TRANSPORT_HOTEL_STATION[i],options=state.hotelCandidates.filter(x=>x.stay===key);
+  const result=options.length?options.map(x=>{
+   const place=x.area?.trim()||x.name;
+   const url=transportMapsSearch(station,place+', '+HOTEL_LABELS[i]);
+   return '<div class="transport-option"><strong>'+esc(x.name)+'</strong> · '+brlFormatter.format(hotelCandidatePriceBRL(x))+'<br><span class="muted">'+esc(x.area||'Localização não informada')+'</span><br><a target="_blank" rel="noopener noreferrer" href="'+url+'">Como chegar da estação até esta hospedagem ↗</a></div>';
+  }).join(''):'<p>Nenhum hotel cadastrado nesta estadia. Salve candidatos na aba Hospedagens.</p>';
+  return '<article class="transport-hotel"><h4>'+esc(HOTEL_CITIES[i])+' · '+transportDate(b[i])+'–'+transportDate(b[i+1])+'</h4><p><strong>Estação de referência:</strong> '+esc(station)+'</p><p>'+esc(TRANSPORT_HOTEL_HINT[i])+'</p><div>'+result+'</div><div class="transport-actions"><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(station+' Italia')+'" target="_blank" rel="noopener noreferrer">Ver estação no mapa ↗</a><a href="#" onclick="event.preventDefault();showTab(\'reservas\');focusHotelForm('+i+')">Adicionar hotel ↗</a></div></article>';
+ }).join('');
+}
+function renderTransports(){
+ if(!document.getElementById('transportLegs'))return;
+ renderTransportLegs();renderTransportHotels();renderTransportMap();
+}
+
+function showTab(name){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));if(name==='atracoes')renderAttractions();if(name==='previsao')renderDailyBudget();if(name==='reservas')renderHotelPlanner();if(name==='transportes')renderTransports();if(name==='mapa')initTravelMap();window.scrollTo({top:0,behavior:'smooth'});}document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
 
 function toggleAttraction(id,value){state.attractions=state.attractions||{};state.attractions[id]=value;save();renderAttractions();}
 function setAttractionRating(id,value){state.attractionRatings=state.attractionRatings||{};if(value){state.attractionRatings[id]=value;}else{delete state.attractionRatings[id];}save();renderAttractions();}
@@ -909,6 +1098,6 @@ function initEuroConversion(){
  scheduleEuroConversions();
 }
 
-function renderAll(){renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
+function renderAll(){renderTransports();renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
 let attractionDaySelect=document.getElementById('attractionDay');attractionDaySelect.innerHTML='<option value="all">Todos os dias</option>'+DAYS.map(d=>`<option value="${d.date}">${esc(d.short)} · ${esc(d.place)}</option>`).join('');let dateSelect=document.getElementById('expenseDate');dateSelect.innerHTML=DAYS.map(d=>`<option value="${d.date}">${d.short} · ${esc(d.place)}</option>`).join('');document.getElementById('expenseCategory').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('expenseName').value.trim();let amount=Number(document.getElementById('expenseAmount').value);if(!name||!(amount>0))return;if(editingExpenseId){let target=state.expenses.find(x=>x.id===editingExpenseId);if(target){Object.assign(target,{name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}}else{state.expenses.push({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}save();renderAll();cancelExpenseEdit();dateSelect.value='2027-02-12';document.getElementById('expenseName').focus()});document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.estimates||!Array.isArray(data.expenses))throw Error('Formato inválido');if(!confirm('Importar dados substituirá os valores e lançamentos atuais. Continuar?'))return;state={estimates:{...initial().estimates,...data.estimates},exchangeRate:(Number(data.exchangeRate)>0?Number(data.exchangeRate):6.20),tasks:data.tasks||{},expenses:data.expenses.filter(x=>x&&typeof x.name==='string'&&Number.isFinite(Number(x.amount))&&DAYS.some(d=>d.date===x.date)),attractions:data.attractions||{},attractionRatings:data.attractionRatings||{},dailyOverrides:data.dailyOverrides||{},lodgingPlan:data.lodgingPlan||null,hotelCandidates:Array.isArray(data.hotelCandidates)?data.hotelCandidates:[]};if(validHotelPlan(state.lodgingPlan))syncLodgingBudget();else state.lodgingPlan=hotelDefaultPlan();save();renderAll();alert('Dados importados com sucesso.')}catch(err){alert('Não foi possível importar: arquivo inválido.')}finally{e.target.value=''}});document.getElementById('hotelCandidateForm').addEventListener('submit',saveHotelCandidate);document.getElementById('hcPrice').addEventListener('input',renderHotelPriceCompare);document.getElementById('hcStay').addEventListener('change',renderHotelPriceCompare);if(state.estimates.hotel===1430 || state.estimates.hotel===1420){syncLodgingBudget();}renderAll();initEuroConversion();
 </script></body></html>
