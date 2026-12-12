@@ -666,11 +666,29 @@ function renderTransportMap(){
 }
 function setTransportCity(city){if(!TRANSPORT_CITY_POINTS[city])return;transportCity=city;renderTransportMap();}
 function focusTransportStation(name){const p=TRANSPORT_POINTS[name];if(!p)return;showTransportMapPoints(name);}
-function showTransportMapPoints(focus){
+let transportLeafletPromise=null;
+function loadTransportLeaflet(){
+ if(window.L)return Promise.resolve(true);
+ if(transportLeafletPromise)return transportLeafletPromise;
+ transportLeafletPromise=new Promise(resolve=>{
+  const stylesheet=document.createElement('link');stylesheet.rel='stylesheet';stylesheet.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(stylesheet);
+  const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.async=true;
+  const timeout=setTimeout(()=>resolve(false),9000);
+  script.onload=()=>{clearTimeout(timeout);resolve(Boolean(window.L));};
+  script.onerror=()=>{clearTimeout(timeout);resolve(false);};
+  document.head.appendChild(script);
+ });
+ return transportLeafletPromise;
+}
+let transportMapVersion=0;
+async function showTransportMapPoints(focus){
  const box=document.getElementById('transportCityMap');if(!box)return;
+ const version=++transportMapVersion;
  const points=TRANSPORT_CITY_POINTS[transportCity].map(n=>({name:n,...TRANSPORT_POINTS[n]}));
- // Static OpenStreetMap iframe always works as a fallback when CDN scripts aren't available.
  const p=TRANSPORT_POINTS[focus]||points[0];
+ if(!p)return;
+ if(transportLeafletMap){transportLeafletMap.remove();transportLeafletMap=null;}
+ // Fallback imediato com a localização destacada, sem exigir scripts externos.
  const delta=transportCity==='Roma'?.09:.034;
  const bbox=[p.lng-delta,p.lat-delta/2,p.lng+delta,p.lat+delta/2].join(',');
  const iframe=document.createElement('iframe');
@@ -680,6 +698,25 @@ function showTransportMapPoints(focus){
  box.replaceChildren(iframe);
  const caption=document.createElement('div');caption.style.cssText='position:absolute;bottom:8px;left:8px;background:#fff;padding:5px 9px;border-radius:6px;font-size:11px;box-shadow:0 1px 5px #0002';caption.textContent='📍 '+p.name;
  box.style.position='relative';box.appendChild(caption);
+ if(document.getElementById('transportes').classList.contains('hidden'))return;
+ // Quando disponível, Leaflet substitui o fallback por mapa interativo com todos os pontos.
+ if(!await loadTransportLeaflet()||version!==transportMapVersion||document.getElementById('transportes').classList.contains('hidden'))return;
+ try{
+  box.replaceChildren();
+  transportLeafletMap=L.map(box,{scrollWheelZoom:false});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(transportLeafletMap);
+  const bounds=[];
+  for(const item of points){
+   const railway=item.kind==='trem'||item.kind==='aeroporto';
+   const color=railway?'#285f52':'#247ca5';
+   const m=L.circleMarker([item.lat,item.lng],{radius:railway?10:8,color:'#fff',weight:2,fillColor:color,fillOpacity:1});
+   m.addTo(transportLeafletMap).bindPopup('<strong>'+esc(item.name)+'</strong><br>'+esc(item.desc));
+   bounds.push([item.lat,item.lng]);
+   if(item.name===p.name)m.openPopup();
+  }
+  transportLeafletMap.fitBounds(bounds,{padding:[25,25],maxZoom:14});
+  setTimeout(()=>{if(version===transportMapVersion&&transportLeafletMap)transportLeafletMap.invalidateSize()},200);
+ }catch(e){console.warn('Mapa interativo indisponível:',e);}
 }
 function renderTransportHotels(){
  const el=document.getElementById('transportHotels');if(!el)return;
