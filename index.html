@@ -23,6 +23,20 @@
 .attraction-photo-credit{position:absolute;bottom:0;left:0;right:0;background:#000a;color:white;padding:7px 10px;font-size:10px}
 .attraction-photo-error{text-align:center;font-size:12px;color:#526b5e;padding:8px}
 
+
+/* Carrossel automático e sob demanda das atrações */
+.attraction-carousel{position:relative;height:222px;overflow:hidden;background:#e9f0ec;display:flex;align-items:center;justify-content:center}
+.attraction-carousel img{height:100%;width:100%;object-fit:cover;display:block}
+.attraction-carousel-msg{font-size:13px;color:#526b60;text-align:center;padding:16px;line-height:1.5}
+.attraction-carousel-nav{position:absolute;top:50%;transform:translateY(-50%);width:35px;height:35px;border-radius:50%;border:0;background:#fffE;color:#285f52;font-size:23px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px #0003;cursor:pointer;z-index:1}
+.attraction-carousel-nav.prev{left:10px}.attraction-carousel-nav.next{right:10px}
+.attraction-carousel-nav:focus-visible{outline:3px solid #285f52}
+.attraction-carousel-counter{position:absolute;right:10px;bottom:9px;background:#0009;color:#fff;border-radius:12px;padding:3px 9px;font-size:11px}
+.attraction-carousel-source{position:absolute;left:10px;bottom:9px;background:#0009;color:white;border-radius:12px;padding:3px 9px;font-size:10px;text-decoration:none}
+.attraction-carousel-source:hover{color:white;text-decoration:underline}
+.attraction-carousel-footer{display:flex;align-items:center;gap:12px;justify-content:center;min-height:32px;background:#edf3ed;padding:6px 10px;font-size:12px}
+.attraction-carousel-footer a{color:#285f52}
+
 </style>
 
 
@@ -520,45 +534,121 @@ function placeholderForAttraction(a){
 }
 function galleryGoogleUrl(a){return "https://www.google.com/search?tbm=isch&q="+encodeURIComponent(a.name+" "+a.city+" Itália");}
 
-// Obtém imagens em Wikimedia Commons apenas sob demanda.
-// Fotos só são exibidas após a confirmação de carregamento. Não há imagens inventadas.
-const attractionPhotoCache={};
-async function loadAttractionPhoto(id){
- const a=ATTRACTIONS.find(x=>x.id===id);if(!a)return;
- const button=document.getElementById('attraction-load-'+id);
- const container=document.getElementById('attraction-photo-'+id);
- const error=document.getElementById('attraction-error-'+id);
- if(!button||!container||!error)return;
- button.disabled=true;button.textContent='Buscando foto...';error.classList.add('hidden');
- try{
-  let photo=attractionPhotoCache[id];
-  if(!photo){
-   const q=(a.query||a.name+' '+a.city).replace(/[^\p{L}\p{N}\s-]/gu,' ').trim();
-   const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:'filetype:bitmap '+q,gsrnamespace:'6',gsrlimit:'6',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'720',format:'json',origin:'*'});
-   const response=await fetch('https://commons.wikimedia.org/w/api.php?'+params,{mode:'cors'});
-   if(!response.ok)throw new Error('Falha ao consultar fotografias.');
-   const json=await response.json();
-   const images=Object.values(json.query?.pages||{}).flatMap(p=>(p.imageinfo||[]).map(i=>({url:i.thumburl||i.url,description:p.title,license:i.extmetadata?.LicenseShortName?.value||''}))).filter(x=>/^https:\/\//.test(x.url));
-   if(!images.length)throw new Error('Foto indisponível.');
-   photo=images[0];attractionPhotoCache[id]=photo;
-  }
-  const img=new Image();
-  img.alt='Fotografia relacionada a '+a.name+' · fonte Wikimedia Commons';
-  img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
-  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Imagem não carregou.'));img.src=photo.url;});
-  // O usuário pode ter alterado filtros durante a consulta.
-  if(!container.isConnected)return;
-  container.replaceChildren(img);
-  const credit=document.createElement('div');credit.className='attraction-photo-credit';
-  credit.textContent='Wikimedia Commons · Verifique se a foto corresponde à atração';
-  container.appendChild(credit);container.classList.remove('hidden');
-  button.textContent='✓ Foto carregada';
- }catch(e){
-  container.classList.add('hidden');
-  error.textContent='Não foi possível obter uma foto verificada. Use a pesquisa no Google ao lado.';
-  error.classList.remove('hidden');
-  button.textContent='↻ Tentar novamente';button.disabled=false;
+// Fotografias de atrações: carrossel automático com busca no Wikimedia Commons.
+// Evita carregar dezenas de imagens de uma vez, limita o tempo e preserva o link de pesquisa.
+const attractionPhotosCache=new Map();
+const attractionPhotoSlideIndex=new Map();
+let attractionPhotoObserver=null;
+let attractionPhotoQueue=Promise.resolve();
+let attractionPhotoRunCount=0;
+const ATTRACTION_PHOTO_LIMIT=4;
+function safePhotoURL(input){
+ try{const u=new URL(input);return u.protocol==='https:'&&(/(^|\.)wikimedia\.org$|(^|\.)wikipedia\.org$/).test(u.hostname)?u.href:null;}catch(e){return null;}
+}
+async function photosJson(url,ms=7500){
+ const ctrl=new AbortController();const timeout=setTimeout(()=>ctrl.abort(),ms);
+ try{const r=await fetch(url,{signal:ctrl.signal,mode:'cors',credentials:'omit'});if(!r.ok)throw Error('Imagens indisponíveis');return await r.json();}
+ finally{clearTimeout(timeout);}
+}
+function commonsPhotos(data){
+ return Object.values(data?.query?.pages||{}).flatMap(p=>{
+  if(!/^File:/i.test(p.title||'')||/\.(?:svg|gif|tiff?|pdf|djvu)$/i.test(p.title||''))return [];
+  return (p.imageinfo||[]).map(i=>({
+   url:safePhotoURL(i.thumburl||i.url),description:p.title.replace(/^File:/i,''),
+   page:safePhotoURL(i.descriptionurl)||'https://commons.wikimedia.org/',
+   license:String(i.extmetadata?.LicenseShortName?.value||'')
+  }));
+ }).filter(x=>x.url);
+}
+async function findAttractionPhotos(a){
+ const q=String(a.name+' '+a.city).trim();
+ const commonsParams=new URLSearchParams({action:'query',generator:'search',gsrsearch:q,gsrnamespace:'6',gsrlimit:'12',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'900',format:'json',origin:'*'});
+ const url='https://commons.wikimedia.org/w/api.php?'+commonsParams.toString();
+ let matches=[];
+ try{matches=commonsPhotos(await photosJson(url));}catch(e){console.warn('Fotos do Commons indisponíveis:',e.message);}
+ // A Wikipédia dá uma foto alternativa quando a busca de arquivos falha.
+ if(matches.length<2){
+  try{
+   const p=new URLSearchParams({action:'query',generator:'search',gsrsearch:q,gsrlimit:'3',prop:'pageimages|info',piprop:'thumbnail',pithumbsize:'900',inprop:'url',format:'json',origin:'*'});
+   const wiki=await photosJson('https://en.wikipedia.org/w/api.php?'+p.toString(),6000);
+   const wikiPhotos=Object.values(wiki.query?.pages||{}).flatMap(x=>x.thumbnail?.source?[{url:safePhotoURL(x.thumbnail.source),description:x.title,page:x.fullurl||'https://en.wikipedia.org/',license:''}]:[]).filter(x=>x.url);
+   matches=[...matches,...wikiPhotos];
+  }catch(e){console.warn('Foto alternativa indisponível:',e.message);}
  }
+ const seen=new Set();
+ return matches.filter(p=>{if(seen.has(p.url))return false;seen.add(p.url);return true;}).slice(0,ATTRACTION_PHOTO_LIMIT);
+}
+function preloadAttractionPhoto(photo){
+ return new Promise(resolve=>{
+  const img=new Image();let settled=false;
+  const finish=ok=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=null;img.onerror=null;resolve(ok?photo:null);};
+  const timer=setTimeout(()=>finish(false),7000);
+  img.onload=()=>finish(true);img.onerror=()=>finish(false);
+  img.src=photo.url;
+ });
+}
+function renderAttractionCarousel(id){
+ const box=document.getElementById('attraction-carousel-'+id);if(!box)return;
+ const entry=attractionPhotosCache.get(id);
+ if(!entry||entry.status==='loading'){box.innerHTML='<span class="attraction-carousel-msg">📷 Carregando fotografias...</span>';return;}
+ if(!entry.photos.length){
+  box.innerHTML='<span class="attraction-carousel-msg">Nenhuma foto disponível no momento.<br>Use “Ver mais fotos no Google” abaixo.</span>';return;
+ }
+ const count=entry.photos.length;
+ const index=(attractionPhotoSlideIndex.get(id)||0)%count;
+ const photo=entry.photos[index];
+ const img=document.createElement('img');
+ img.alt='Foto '+(index+1)+' de '+count+' relacionada à atração';
+ img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';
+ img.src=photo.url;
+ img.onerror=()=>{entry.photos=entry.photos.filter(p=>p.url!==photo.url);attractionPhotoSlideIndex.set(id,0);renderAttractionCarousel(id);};
+ box.replaceChildren(img);
+ if(count>1){
+  for(const [direction,cls,label,glyph] of [[-1,'prev','Foto anterior','‹'],[1,'next','Próxima foto','›']]){
+   const btn=document.createElement('button');btn.type='button';btn.className='attraction-carousel-nav '+cls;btn.textContent=glyph;
+   btn.setAttribute('aria-label',label);btn.onclick=()=>moveAttractionPhoto(id,direction);box.append(btn);
+  }
+ }
+ const credit=document.createElement('a');credit.className='attraction-carousel-source';
+ credit.href=photo.page;credit.target='_blank';credit.rel='noopener noreferrer';
+ credit.textContent='Foto: Wikimedia ↗';credit.title=photo.description+(photo.license?' · '+photo.license:'');box.append(credit);
+ if(count>1){const counter=document.createElement('span');counter.className='attraction-carousel-counter';counter.textContent=(index+1)+' / '+count;box.append(counter);}
+}
+function moveAttractionPhoto(id,direction){
+ const count=attractionPhotosCache.get(id)?.photos?.length||0;if(!count)return;
+ attractionPhotoSlideIndex.set(id,((attractionPhotoSlideIndex.get(id)||0)+direction+count)%count);
+ renderAttractionCarousel(id);
+}
+async function loadAttractionCarousel(id){
+ const a=ATTRACTIONS.find(x=>x.id===id);if(!a)return;
+ const current=attractionPhotosCache.get(id);
+ if(current){renderAttractionCarousel(id);return;}
+ attractionPhotosCache.set(id,{status:'loading',photos:[]});renderAttractionCarousel(id);
+ // Limita a três consultas simultâneas para não sobrecarregar Commons.
+ const previous=attractionPhotoQueue;let release;attractionPhotoQueue=new Promise(resolve=>release=resolve);
+ await previous.catch(()=>{});
+ try{
+  let photos=await findAttractionPhotos(a);
+  const results=await Promise.all(photos.map(preloadAttractionPhoto));
+  photos=results.filter(Boolean);
+  attractionPhotosCache.set(id,{status:'done',photos});
+ }catch(e){
+  console.warn('Não foi possível carregar imagens para '+a.name,e);
+  attractionPhotosCache.set(id,{status:'done',photos:[]});
+ }finally{release();renderAttractionCarousel(id);}
+}
+function observeAttractionPhotos(){
+ if(attractionPhotoObserver)attractionPhotoObserver.disconnect();
+ const boxes=document.querySelectorAll('[data-photo-id]');
+ if(!('IntersectionObserver' in window)){boxes.forEach((b,i)=>{if(i<4)loadAttractionCarousel(b.dataset.photoId)});return;}
+ attractionPhotoObserver=new IntersectionObserver(entries=>{
+  for(const item of entries){if(!item.isIntersecting)continue;attractionPhotoObserver.unobserve(item.target);loadAttractionCarousel(item.target.dataset.photoId);}
+ },{rootMargin:'350px 0px',threshold:0});
+ boxes.forEach(box=>{
+  const id=box.dataset.photoId;
+  if(attractionPhotosCache.has(id))renderAttractionCarousel(id);
+  else attractionPhotoObserver.observe(box);
+ });
 }
 
 function renderAttractions(){
@@ -569,11 +659,12 @@ function renderAttractions(){
  const counts={alta:0,media:0,baixa:0};ATTRACTIONS.forEach(a=>{if(counts[ratingOf(a)]!==undefined)counts[ratingOf(a)]++});
  const selected=ATTRACTIONS.filter(a=>state.attractions?.[a.id]);
  document.getElementById('attractionsCount').textContent=ATTRACTIONS.length+' atrações · '+Object.values(counts).reduce((a,b)=>a+b,0)+' avaliadas';
- document.getElementById('attractionsSummary').innerHTML=`<span class="pill">📸 ${filtered.length} exibidas</span><span class="pill">⭐ ${counts.alta} quero muito</span><span class="pill">🤔 ${counts.media} talvez</span><span class="pill">➖ ${counts.baixa} dispensar</span><span class="pill">✅ ${selected.length} marcadas</span><span class="pill">🎟️ Ingressos conhecidos selecionados: ${eur(selected.reduce((t,a)=>t+(Number(a.price)||0),0))}</span>`;
+ document.getElementById('attractionsSummary').innerHTML=`<span class="pill">📷 ${filtered.length} atrações exibidas</span><span class="pill">⭐ ${counts.alta} quero muito</span><span class="pill">🤔 ${counts.media} talvez</span><span class="pill">➖ ${counts.baixa} dispensar</span><span class="pill">✅ ${selected.length} marcadas</span><span class="pill">🎟️ Ingressos conhecidos selecionados: ${eur(selected.reduce((t,a)=>t+(Number(a.price)||0),0))}</span>`;
  document.getElementById('attractionsGrid').innerHTML=filtered.map(a=>{
  const date=DAYS.find(d=>d.date===a.date),rating=ratingOf(a),price=a.price===null?'A confirmar':a.price?eur(a.price):'Gratuito / incluído';
- return `<article class="card attraction-card"><div id="attraction-photo-${a.id}" class="attraction-photo-view hidden"></div><div class="attraction-photo-tools"><button type="button" id="attraction-load-${a.id}" onclick="loadAttractionPhoto('${a.id}')">📷 Ver foto da atração</button><a target="_blank" rel="noopener noreferrer" href="${galleryGoogleUrl(a)}">Pesquisar fotos no Google ↗</a></div><div id="attraction-error-${a.id}" class="attraction-photo-error hidden"></div><div class="attraction-body"><div class="attraction-top"><span class="date">${esc(a.city)} · ${esc(date?.short||'')}</span><span class="tag ${a.priority==='essencial'?'mandatory':'optional'}">${a.priority==='essencial'?'★ Sugestão principal':'Alternativa'}</span></div><h3>${esc(a.name)}</h3><p><strong>Por que ir:</strong> ${esc(a.why)}</p><p><strong>💡 Dica:</strong> ${esc(a.tip)}</p><div class="attraction-price"><div><span class="muted">Ingresso estimado para 2</span><div class="money">${price}</div></div><label class="attraction-check"><input type="checkbox" ${state.attractions?.[a.id]?'checked':''} onchange="toggleAttraction('${a.id}',this.checked)">Quero visitar</label></div><div class="attraction-vote"><label for="rate-${a.id}" class="muted">Sua prioridade</label><select id="rate-${a.id}" onchange="setAttractionRating('${a.id}',this.value)"><option value="" ${!rating?'selected':''}>Ainda não avaliei</option><option value="alta" ${rating==='alta'?'selected':''}>⭐ Quero muito</option><option value="media" ${rating==='media'?'selected':''}>🤔 Talvez</option><option value="baixa" ${rating==='baixa'?'selected':''}>➖ Dispensar</option></select></div><div class="attraction-note"><a class="attraction-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${encodeURIComponent(a.name+' '+a.city+' Itália atração turística')}">🔎 Pesquisar no Google ↗</a> · <a class="attraction-link" target="_blank" rel="noopener noreferrer" href="${galleryGoogleUrl(a)}">🖼️ Google Imagens ↗</a> · ${a.link?`<a class="attraction-link" target="_blank" rel="noopener noreferrer" href="${a.link}">Site / informações ↗</a> · `:''}Preço de referência; confirme antes de reservar.</div></div></article>`;
+ return `<article class="card attraction-card"><div class="attraction-carousel" id="attraction-carousel-${a.id}" data-photo-id="${a.id}" aria-label="Fotos de ${esc(a.name)}"><span class="attraction-carousel-msg">📷 Fotos da atração serão carregadas automaticamente</span></div><div class="attraction-carousel-footer"><a href="${galleryGoogleUrl(a)}" target="_blank" rel="noopener noreferrer">🖼️ Ver mais fotos no Google ↗</a></div><div class="attraction-body"><div class="attraction-top"><span class="date">${esc(a.city)} · ${esc(date?.short||'')}</span><span class="tag ${a.priority==='essencial'?'mandatory':'optional'}">${a.priority==='essencial'?'★ Sugestão principal':'Alternativa'}</span></div><h3>${esc(a.name)}</h3><p><strong>Por que ir:</strong> ${esc(a.why)}</p><p><strong>💡 Dica:</strong> ${esc(a.tip)}</p><div class="attraction-price"><div><span class="muted">Ingresso estimado para 2</span><div class="money">${price}</div></div><label class="attraction-check"><input type="checkbox" ${state.attractions?.[a.id]?'checked':''} onchange="toggleAttraction('${a.id}',this.checked)">Quero visitar</label></div><div class="attraction-vote"><label for="rate-${a.id}" class="muted">Sua prioridade</label><select id="rate-${a.id}" onchange="setAttractionRating('${a.id}',this.value)"><option value="" ${!rating?'selected':''}>Ainda não avaliei</option><option value="alta" ${rating==='alta'?'selected':''}>⭐ Quero muito</option><option value="media" ${rating==='media'?'selected':''}>🤔 Talvez</option><option value="baixa" ${rating==='baixa'?'selected':''}>➖ Dispensar</option></select></div><div class="attraction-note"><a class="attraction-link" target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q=${encodeURIComponent(a.name+' '+a.city+' Itália atração turística')}">🔎 Pesquisar no Google ↗</a> · <a class="attraction-link" target="_blank" rel="noopener noreferrer" href="${galleryGoogleUrl(a)}">🖼️ Google Imagens ↗</a> · ${a.link?`<a class="attraction-link" target="_blank" rel="noopener noreferrer" href="${a.link}">Site / informações ↗</a> · `:''}Preço de referência; confirme antes de reservar.</div></div></article>`;
  }).join('')||'<div class="card pad">Nenhuma atração corresponde aos filtros. Tente mudar a cidade ou a prioridade.</div>';
+ observeAttractionPhotos();
  scheduleEuroConversions();
 }
 function initTravelMap(){
