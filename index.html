@@ -281,7 +281,7 @@
       <div class="field"><label for="hcStay">Estadia</label><select id="hcStay" required></select></div>
       <div class="field"><label for="hcName">Nome do hotel / apartamento</label><input id="hcName" type="text" maxlength="110" placeholder="Ex.: Hotel perto da estação" required></div>
       <div class="field"><label for="hcUrl">Link da hospedagem</label><input id="hcUrl" type="text" inputmode="url" placeholder="https://..." required></div>
-      <div class="field"><label for="hcPrice">Preço TOTAL do período (R$)</label><input id="hcPrice" type="number" min="0" step="0.01" placeholder="Ex.: 1513.00" required></div>
+      <div class="field"><label for="hcPrice">Preço TOTAL do período (R$)</label><input id="hcPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 1.513,00" required></div>
       <div class="field"><label for="hcArea">Bairro / localização</label><input id="hcArea" type="text" maxlength="85" placeholder="Ex.: Santa Maria Novella"></div>
       <div class="field"><label for="hcCancel">Cancelamento</label><select id="hcCancel"><option value="flexivel">Grátis / flexível</option><option value="nao">Não reembolsável</option><option value="verificar">A verificar</option></select></div>
       <div class="field"><label for="hcScore">Minha avaliação</label><select id="hcScore"><option value="0">Ainda não avaliado</option><option value="3">★★★ · Boa opção</option><option value="4">★★★★ · Gostei muito</option><option value="5">★★★★★ · Favorito</option><option value="2">★★ · Talvez</option><option value="1">★ · Pouco interessante</option></select></div>
@@ -405,7 +405,7 @@ function cleanHotelUrl(url){
 function renderHotelPriceCompare(){
  const box=document.getElementById('hotelPriceCompare');if(!box)return;
  const i=HOTEL_KEYS.indexOf(document.getElementById('hcStay').value);if(i<0)return;
- const raw=document.getElementById('hcPrice').value;const value=Number(raw);
+ const raw=document.getElementById('hcPrice').value;const value=parseHotelBRL(raw);
  const estimated=hotelCost(i),fx=Number(state.exchangeRate||6.20);
  box.textContent=`Previsão para ${HOTEL_CITIES[i]}: ${eur(estimated)} (${brlFormatter.format(estimated*fx)}). `+(raw!==''&&Number.isFinite(value)&&value>=0?`Opção pesquisada: ${brlFormatter.format(value)} (≈ ${eur(value/fx)}). Diferença: ${brlFormatter.format(value-estimated*fx)}.`:'Digite o valor em reais para comparar com a previsão.');
 }
@@ -414,6 +414,15 @@ function hotelFeedback(message,good){
  el.style.display='block';el.style.background=good?'#e5f3e9':'#fff0e7';el.style.color=good?'#235c43':'#874627';el.textContent=message;
 }
 function cancelHotelEdit(){editingHotelId=null;document.getElementById('hotelCandidateForm').reset();document.getElementById('hcSubmit').textContent='+ Salvar hospedagem';document.getElementById('hcCancelEdit').classList.add('hidden');renderHotelPriceCompare();}
+// Accept Brazilian prices (1.513,00; R$ 1.513,00) and plain numbers (1513.00).
+function parseHotelBRL(input){
+ let raw=String(input??'').trim().replace(/\\s/g,'').replace(/^R\\$/i,'');
+ if(!raw||!/^[0-9.,]+$/.test(raw))return NaN;
+ const comma=raw.lastIndexOf(','),dot=raw.lastIndexOf('.');
+ if(comma>=0){raw=raw.replace(/\\./g,'').replace(',','.');}
+ else if(dot>=0){const groups=raw.split('.');if(groups.length>2||groups[groups.length-1].length===3)raw=groups.join('');}
+ const number=Number(raw);return Number.isFinite(number)&&number>=0?number:NaN;
+}
 function saveHotelCandidate(event){
  event.preventDefault();
  const form=document.getElementById('hotelCandidateForm');
@@ -422,11 +431,11 @@ function saveHotelCandidate(event){
  const rawUrl=document.getElementById('hcUrl').value.trim();
  const url=cleanHotelUrl(rawUrl);
  const rawPrice=document.getElementById('hcPrice').value;
- const price=Number(rawPrice),index=HOTEL_KEYS.indexOf(stay);
+ const price=parseHotelBRL(rawPrice),index=HOTEL_KEYS.indexOf(stay);
  if(index<0){hotelFeedback('Selecione uma estadia válida.',false);return;}
  if(!name){hotelFeedback('Informe o nome do hotel ou apartamento.',false);document.getElementById('hcName').focus();return;}
  if(!url){hotelFeedback('Informe um link completo da hospedagem (por exemplo, https://www.airbnb.com.br/rooms/123).',false);document.getElementById('hcUrl').focus();return;}
- if(rawPrice===''||!Number.isFinite(price)||price<0){hotelFeedback('Informe o preço TOTAL do período em reais (somente números, por exemplo 1513.00).',false);document.getElementById('hcPrice').focus();return;}
+ if(rawPrice===''||!Number.isFinite(price)||price<0){hotelFeedback('Informe o preço total em reais. Exemplos aceitos: 1513, 1513.00 ou 1.513,00.',false);document.getElementById('hcPrice').focus();return;}
  let item=editingHotelId?state.hotelCandidates.find(x=>x.id===editingHotelId):null;
  const wasEditing=Boolean(item);
  if(!item){item={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),status:'comparing'};state.hotelCandidates.push(item);}
@@ -434,13 +443,18 @@ function saveHotelCandidate(event){
  Object.assign(item,{stay,name,url,price:roundCents(price),currency:'BRL',start:state.lodgingPlan.bounds[index],end:state.lodgingPlan.bounds[index+1],area:document.getElementById('hcArea').value.trim(),cancel:document.getElementById('hcCancel').value,score:Number(document.getElementById('hcScore').value)||0,notes:document.getElementById('hcNotes').value.trim()});
  if(item.status==='selected'&&oldStay!==stay)item.status='comparing';
  let persisted=false;
- try{localStorage.setItem(LS,JSON.stringify(state));persisted=true;}catch(e){persisted=false;}
+ try{
+  const payload=JSON.stringify(state);
+  localStorage.setItem(LS,payload);
+  const verified=JSON.parse(localStorage.getItem(LS)||'null');
+  persisted=Array.isArray(verified?.hotelCandidates)&&verified.hotelCandidates.some(h=>h.id===item.id);
+ }catch(e){console.error('Falha ao persistir hospedagem:',e);persisted=false;}
  cancelHotelEdit();
  try{renderAll();}catch(err){console.error('Erro ao atualizar a lista de hotéis:',err);renderHotelCandidates();}
- hotelFeedback(wasEditing?'Alterações salvas!':persisted?'✓ Hospedagem adicionada e salva neste navegador!':'✓ Hospedagem adicionada à lista, mas o navegador bloqueou o salvamento permanente. Exporte o backup JSON antes de fechar esta página.',persisted);
+ hotelFeedback(persisted?(wasEditing?'✓ Alterações salvas e verificadas neste navegador!':'✓ Hospedagem cadastrada e persistida neste navegador!'):'⚠ Hospedagem adicionada apenas nesta sessão. O navegador não confirmou o armazenamento. Exporte o backup JSON para não perder os dados.',persisted);
 }
 function editHotelCandidate(id){const x=state.hotelCandidates.find(x=>x.id===id);if(!x)return;editingHotelId=id;showTab('reservas');
- const fields={hcStay:x.stay,hcName:x.name,hcUrl:x.url,hcPrice:roundCents(hotelCandidatePriceBRL(x)),hcArea:x.area||'',hcCancel:x.cancel||'verificar',hcScore:String(x.score||0),hcNotes:x.notes||''};Object.entries(fields).forEach(([id,v])=>{document.getElementById(id).value=v;});
+ const fields={hcStay:x.stay,hcName:x.name,hcUrl:x.url,hcPrice:roundCents(hotelCandidatePriceBRL(x)).toFixed(2).replace('.',','),hcArea:x.area||'',hcCancel:x.cancel||'verificar',hcScore:String(x.score||0),hcNotes:x.notes||''};Object.entries(fields).forEach(([id,v])=>{document.getElementById(id).value=v;});
  document.getElementById('hcSubmit').textContent='Salvar alterações';document.getElementById('hcCancelEdit').classList.remove('hidden');document.getElementById('hotelCandidateForm').scrollIntoView({behavior:'smooth',block:'center'});renderHotelPriceCompare();}
 function chooseHotelCandidate(id){const x=state.hotelCandidates.find(x=>x.id===id);if(!x)return;if(x.status==='selected'){x.status='comparing';}else{state.hotelCandidates.filter(h=>h.stay===x.stay).forEach(h=>{if(h.status==='selected')h.status='comparing';});x.status='selected';}save();renderAll();}
 function applyHotelPrice(id){
