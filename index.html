@@ -539,8 +539,14 @@ function galleryGoogleUrl(a){return "https://www.google.com/search?tbm=isch&q="+
 const attractionPhotosCache=new Map();
 const attractionPhotoSlideIndex=new Map();
 let attractionPhotoObserver=null;
-let attractionPhotoQueue=Promise.resolve();
-let attractionPhotoRunCount=0;
+const attractionPhotoWaiters=[];
+let attractionPhotoActive=0;
+async function withAttractionPhotoSlot(task){
+ if(attractionPhotoActive>=3)await new Promise(resolve=>attractionPhotoWaiters.push(resolve));
+ attractionPhotoActive++;
+ try{return await task();}
+ finally{attractionPhotoActive--;const next=attractionPhotoWaiters.shift();if(next)next();}
+}
 const ATTRACTION_PHOTO_LIMIT=4;
 function safePhotoURL(input){
  try{const u=new URL(input);return u.protocol==='https:'&&(/(^|\.)wikimedia\.org$|(^|\.)wikipedia\.org$/).test(u.hostname)?u.href:null;}catch(e){return null;}
@@ -624,18 +630,17 @@ async function loadAttractionCarousel(id){
  const current=attractionPhotosCache.get(id);
  if(current){renderAttractionCarousel(id);return;}
  attractionPhotosCache.set(id,{status:'loading',photos:[]});renderAttractionCarousel(id);
- // Limita a três consultas simultâneas para não sobrecarregar Commons.
- const previous=attractionPhotoQueue;let release;attractionPhotoQueue=new Promise(resolve=>release=resolve);
- await previous.catch(()=>{});
- try{
-  let photos=await findAttractionPhotos(a);
-  const results=await Promise.all(photos.map(preloadAttractionPhoto));
-  photos=results.filter(Boolean);
-  attractionPhotosCache.set(id,{status:'done',photos});
- }catch(e){
-  console.warn('Não foi possível carregar imagens para '+a.name,e);
-  attractionPhotosCache.set(id,{status:'done',photos:[]});
- }finally{release();renderAttractionCarousel(id);}
+ await withAttractionPhotoSlot(async()=>{
+  try{
+   let photos=await findAttractionPhotos(a);
+   const results=await Promise.all(photos.map(preloadAttractionPhoto));
+   photos=results.filter(Boolean);
+   attractionPhotosCache.set(id,{status:'done',photos});
+  }catch(e){
+   console.warn('Não foi possível carregar imagens para '+a.name,e);
+   attractionPhotosCache.set(id,{status:'done',photos:[]});
+  }finally{renderAttractionCarousel(id);}
+ });
 }
 function observeAttractionPhotos(){
  if(attractionPhotoObserver)attractionPhotoObserver.disconnect();
