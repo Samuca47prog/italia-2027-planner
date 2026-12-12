@@ -416,10 +416,10 @@ function hotelFeedback(message,good){
 function cancelHotelEdit(){editingHotelId=null;document.getElementById('hotelCandidateForm').reset();document.getElementById('hcSubmit').textContent='+ Salvar hospedagem';document.getElementById('hcCancelEdit').classList.add('hidden');renderHotelPriceCompare();}
 // Accept Brazilian prices (1.513,00; R$ 1.513,00) and plain numbers (1513.00).
 function parseHotelBRL(input){
- let raw=String(input??'').trim().replace(/\\s/g,'').replace(/^R\\$/i,'');
+ let raw=String(input??'').trim().replace(/\s/g,'').replace(/^R\$/i,'');
  if(!raw||!/^[0-9.,]+$/.test(raw))return NaN;
  const comma=raw.lastIndexOf(','),dot=raw.lastIndexOf('.');
- if(comma>=0){raw=raw.replace(/\\./g,'').replace(',','.');}
+ if(comma>=0){raw=raw.replace(/\./g,'').replace(',','.');}
  else if(dot>=0){const groups=raw.split('.');if(groups.length>2||groups[groups.length-1].length===3)raw=groups.join('');}
  const number=Number(raw);return Number.isFinite(number)&&number>=0?number:NaN;
 }
