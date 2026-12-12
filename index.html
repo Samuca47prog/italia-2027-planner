@@ -25,7 +25,7 @@
 
 
 /* Carrossel automático e sob demanda das atrações */
-.attraction-carousel{position:relative;height:222px;overflow:hidden;background:#e9f0ec;display:flex;align-items:center;justify-content:center}
+.attraction-carousel{position:relative;height:340px;overflow:hidden;background:#e9f0ec;display:flex;align-items:center;justify-content:center}
 .attraction-carousel img{height:100%;width:100%;object-fit:cover;display:block}
 .attraction-carousel-msg{font-size:13px;color:#526b60;text-align:center;padding:16px;line-height:1.5}
 .attraction-carousel-nav{position:absolute;top:50%;transform:translateY(-50%);width:35px;height:35px;border-radius:50%;border:0;background:#fffE;color:#285f52;font-size:23px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px #0003;cursor:pointer;z-index:1}
@@ -37,6 +37,9 @@
 .attraction-carousel-footer{display:flex;align-items:center;gap:12px;justify-content:center;min-height:32px;background:#edf3ed;padding:6px 10px;font-size:12px}
 .attraction-carousel-footer a{color:#285f52}
 
+
+@media(max-width:700px){.attraction-carousel{height:275px}}
+.attraction-carousel img{object-position:center 42%;transition:opacity .2s ease}
 </style>
 
 
@@ -566,23 +569,54 @@ function commonsPhotos(data){
   }));
  }).filter(x=>x.url);
 }
-async function findAttractionPhotos(a){
- const q=String(a.name+' '+a.city).trim();
- const commonsParams=new URLSearchParams({action:'query',generator:'search',gsrsearch:q,gsrnamespace:'6',gsrlimit:'12',prop:'imageinfo',iiprop:'url|extmetadata',iiurlwidth:'900',format:'json',origin:'*'});
- const url='https://commons.wikimedia.org/w/api.php?'+commonsParams.toString();
- let matches=[];
- try{matches=commonsPhotos(await photosJson(url));}catch(e){console.warn('Fotos do Commons indisponíveis:',e.message);}
- // A Wikipédia dá uma foto alternativa quando a busca de arquivos falha.
- if(matches.length<2){
+// Primeiro busca a foto principal do artigo específico, evitando imagens genéricas.
+function photoSearchTokens(value){
+ const stop=new Set(['de','da','do','dos','das','the','and','dei','della','del','di','degli','la','le','il','in','em','italia','italy','italiano','rome','roma','florence','firenze','milan','milano','bologna','bolonha','pisa','a','e','of','for','san','santa','saint']);
+ return String(value||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').match(/[\p{L}\p{N}]+/gu)?.filter(x=>x.length>2&&!stop.has(x))||[];
+}
+function photoMatchScore(text,tokens){
+ const t=String(text||'').toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ return tokens.reduce((score,token)=>score+(t.includes(token)?1:0),0);
+}
+function likelyAttractionPhoto(photo,tokens){
+ const name=(photo.description||'').toLowerCase();
+ if(/(logo|flag|coat.of.arms|map.of|location.map|floor.plan|diagram|icon|emblem|planimetr|schematic|seal|locator|symbol|svg)/i.test(name))return false;
+ return tokens.length===0||photoMatchScore(name,tokens)>=Math.min(tokens.length,2);
+}
+async function wikipediaLeadPhoto(a){
+ const q=(a.query||a.name)+' '+a.city;
+ for(const language of ['en','it']){
   try{
-   const p=new URLSearchParams({action:'query',generator:'search',gsrsearch:q,gsrlimit:'3',prop:'pageimages|info',piprop:'thumbnail',pithumbsize:'900',inprop:'url',format:'json',origin:'*'});
-   const wiki=await photosJson('https://en.wikipedia.org/w/api.php?'+p.toString(),6000);
-   const wikiPhotos=Object.values(wiki.query?.pages||{}).flatMap(x=>x.thumbnail?.source?[{url:safePhotoURL(x.thumbnail.source),description:x.title,page:x.fullurl||'https://en.wikipedia.org/',license:''}]:[]).filter(x=>x.url);
-   matches=[...matches,...wikiPhotos];
-  }catch(e){console.warn('Foto alternativa indisponível:',e.message);}
+   const params=new URLSearchParams({action:'query',generator:'search',gsrsearch:q,gsrlimit:'5',prop:'pageimages|info',piprop:'thumbnail',pithumbsize:'1200',inprop:'url',format:'json',origin:'*'});
+   const data=await photosJson('https://'+language+'.wikipedia.org/w/api.php?'+params,6500);
+   const tokens=photoSearchTokens(a.name);
+   const pages=Object.values(data.query?.pages||{}).filter(x=>x.thumbnail?.source&&safePhotoURL(x.thumbnail.source)&&!/(disambiguation|desambigua)/i.test(x.title||''));
+   pages.sort((x,y)=>photoMatchScore(y.title,tokens)-photoMatchScore(x.title,tokens));
+   const best=pages[0];
+   if(best&&photoMatchScore(best.title,tokens)>0){
+    return {url:safePhotoURL(best.thumbnail.source),description:best.title,page:best.fullurl||'https://'+language+'.wikipedia.org/',license:'Wikipédia'};
+   }
+  }catch(e){console.warn('Imagem principal da Wikipédia indisponível:',e.message);}
  }
+ return null;
+}
+async function findAttractionPhotos(a){
+ const tokens=photoSearchTokens(a.name);
+ const result=[];
+ // Prioridade máxima: thumbnail do artigo correspondente à própria atração.
+ const lead=await wikipediaLeadPhoto(a);
+ if(lead)result.push(lead);
+ // Complementos: arquivos Commons cujo nome faz referência direta à atração.
+ try{
+  const query=(a.query||a.name+' '+a.city);
+  const p=new URLSearchParams({action:'query',generator:'search',gsrsearch:query,gsrnamespace:'6',gsrlimit:'25',prop:'imageinfo',iiprop:'url|extmetadata|size',iiurlwidth:'1200',format:'json',origin:'*'});
+  const data=await photosJson('https://commons.wikimedia.org/w/api.php?'+p,7500);
+  const photos=commonsPhotos(data).filter(photo=>likelyAttractionPhoto(photo,tokens));
+  photos.sort((a,b)=>photoMatchScore(b.description,tokens)-photoMatchScore(a.description,tokens));
+  result.push(...photos);
+ }catch(e){console.warn('Fotos adicionais do Commons indisponíveis:',e.message);}
  const seen=new Set();
- return matches.filter(p=>{if(seen.has(p.url))return false;seen.add(p.url);return true;}).slice(0,ATTRACTION_PHOTO_LIMIT);
+ return result.filter(photo=>{const normalized=photo.url.replace(/\/\d+px-/,'/');if(seen.has(normalized))return false;seen.add(normalized);return true;}).slice(0,ATTRACTION_PHOTO_LIMIT);
 }
 function preloadAttractionPhoto(photo){
  return new Promise(resolve=>{
