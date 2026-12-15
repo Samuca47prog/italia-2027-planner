@@ -184,6 +184,7 @@
 .finance-input-brl{text-align:right;margin-top:5px}
 .hotel-rate-brl{margin-top:5px}
 @media(max-width:650px){.scenario-table .dual-currency strong{font-size:12px}.scenario-table .dual-currency small{font-size:10px}}
+.github-backup{margin-top:20px;background:#f8fbf9}.github-backup h3{margin:0 0 8px}.github-backup-status{font-size:12px;color:var(--green);padding:9px 0}.github-backup .button-row{display:flex;gap:8px;flex-wrap:wrap}.github-backup .button-row .btn{white-space:normal;text-align:center}
 </style>
 
 
@@ -419,6 +420,18 @@
     <div class="hotel-filter-row"><div class="field"><label for="hcFilter">Mostrar opções de</label><select id="hcFilter" onchange="renderHotelCandidates()"><option value="all">Todas as estadias</option></select></div><div class="field"><label for="hcSort">Ordenar por</label><select id="hcSort" onchange="renderHotelCandidates()"><option value="score">Minhas preferências</option><option value="price">Menor preço total</option><option value="night">Menor preço/noite</option></select></div></div>
     <div id="hotelFormFeedback" role="status" aria-live="polite" style="display:none;margin:12px 0;padding:12px 14px;border-radius:9px;font-size:13px"></div>
     <div id="hotelCandidateList" class="hotel-candidates"></div>
+<div class="github-backup card pad" id="githubHotelBackup">
+ <h3>☁️ Backup das hospedagens no GitHub</h3>
+ <p class="sub">Seus hotéis continuam sendo salvos neste navegador. Para garantir uma cópia no repositório, copie o JSON e cole no arquivo do GitHub, confirmando o commit. Os dados passam a ser recuperáveis em outros dispositivos.</p>
+ <div class="button-row">
+  <button class="btn" type="button" onclick="copyHotelsForGitHub()">1. Copiar dados das hospedagens</button>
+  <a class="btn secondary" href="https://github.com/Samuca47prog/italia-2027-planner/edit/main/data/hospedagens.json" target="_blank" rel="noopener noreferrer">2. Abrir arquivo para salvar no GitHub ↗</a>
+  <button class="btn secondary" type="button" onclick="restoreHotelsFromGitHub()">Recuperar do GitHub</button>
+  <button class="btn ghost" type="button" onclick="exportHotelBackup()">Baixar cópia JSON</button>
+ </div>
+ <div class="github-backup-status" id="githubHotelBackupStatus" role="status" aria-live="polite">A cópia no GitHub não é automática: é preciso confirmar o commit depois de colar os dados.</div>
+ <p class="note"><strong>Privacidade:</strong> este repositório é público. Nomes, links, preços e observações salvos nesse arquivo poderão ser vistos por qualquer pessoa. Nunca inclua dados pessoais, códigos de reserva, endereço de hospedagem privada, telefone ou dados de pagamento.</p>
+</div>
     <p class="note">Informe o valor total anunciado em reais (R$), incluindo taxas quando possível. A previsão original continua em euros (€) e aparece para comparação. Preços e disponibilidade são inseridos por você e não são atualizados automaticamente. O preço salvo corresponde às datas que estavam selecionadas no momento do cadastro. Se mudar as noites, confira novamente a tarifa antes de comparar ou reservar. Marcar “minha escolha” não registra pagamento nem confirmação de reserva. Use “Usar no orçamento” para converter o valor pesquisado em reais para euros na cotação configurada e atualizar a previsão daquela estadia.</p>
   </div>
 </section><h3>Resumo das estadias</h3><div id="lodgings" class="lodgings section"></div><div class="section two"><div class="card pad"><h3>Checklist de reservas</h3><p class="sub">Os itens abaixo mostram as datas originais do roteiro. Se ajustar o cenário no laboratório, confira as novas datas nos cartões antes de reservar.</p><div id="taskProgress"></div><div id="tasks"></div></div><div class="card pad"><h3>Informações úteis</h3><div class="info"><strong>Malas:</strong> levem as malas grandes de Roma para Florença em 14/02. Para Bolonha (16/02) e Pisa (17/02), levem só mochilas; as malas ficam no hotel de Florença. Sigam com as malas para Milão em 18/02 e retornem com elas a Roma em 20/02.</div><div style="height:14px"></div><div class="info"><strong>Datas:</strong> ajuste no laboratório acima. As datas do checklist e da programação são as referências originais; depois de escolher o cenário final, confira as datas de trem e passeios. Na Toscana, priorizem Santa Maria Novella; em Milão, acesso à Milano Centrale.</div><div style="height:14px"></div><div class="info"><strong>Transporte:</strong> ônibus, metrô e trem. Não é necessário alugar carro. Horários e tarifas de fevereiro de 2027 devem ser confirmados antes da compra.</div></div></div></section>
@@ -607,6 +620,47 @@ function parseHotelBRL(input){
  else if(dot>=0){const groups=raw.split('.');if(groups.length>2||groups[groups.length-1].length===3)raw=groups.join('');}
  const number=Number(raw);return Number.isFinite(number)&&number>=0?number:NaN;
 }
+
+const GITHUB_HOTEL_FILE='data/hospedagens.json';
+function githubHotelPayload(){
+ return {version:1,updatedAt:new Date().toISOString(),hotelCandidates:(state.hotelCandidates||[]).map(x=>({...x}))};
+}
+function setGithubHotelStatus(message){
+ const el=document.getElementById('githubHotelBackupStatus');if(el)el.textContent=message;
+}
+function exportHotelBackup(){
+ const blob=new Blob([JSON.stringify(githubHotelPayload(),null,2)+'\n'],{type:'application/json'});
+ const a=document.createElement('a'),url=URL.createObjectURL(blob);
+ a.href=url;a.download='hospedagens-italia-2027.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2500);
+ setGithubHotelStatus('Cópia JSON baixada. Para proteger os dados de perda, mantenha esse arquivo em um local seguro.');
+}
+async function copyHotelsForGitHub(){
+ const content=JSON.stringify(githubHotelPayload(),null,2)+'\n';
+ try{
+  await navigator.clipboard.writeText(content);
+  setGithubHotelStatus('Dados copiados. Abra o arquivo do GitHub, substitua TODO o conteúdo, cole e clique em Commit changes. Até confirmar o commit, o GitHub NÃO recebeu esses dados.');
+ }catch(e){
+  exportHotelBackup();setGithubHotelStatus('O navegador não autorizou copiar automaticamente. Baixei um JSON: abra-o, copie todo o conteúdo e cole no arquivo do GitHub.');
+ }
+}
+async function restoreHotelsFromGitHub(){
+ setGithubHotelStatus('Consultando dados gravados no GitHub...');
+ try{
+  const res=await fetch('./'+GITHUB_HOTEL_FILE+'?v='+Date.now(),{cache:'no-store'});
+  if(!res.ok)throw Error('Arquivo indisponível ('+res.status+')');
+  const json=await res.json();
+  if(!Array.isArray(json.hotelCandidates))throw Error('Formato inválido no GitHub.');
+  const valid=json.hotelCandidates.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&HOTEL_KEYS.includes(x.stay));
+  if(!valid.length){setGithubHotelStatus('O arquivo do GitHub ainda está vazio. Nenhuma hospedagem local foi alterada.');return;}
+  const local=state.hotelCandidates||[],ids=new Set(local.map(x=>x.id));
+  const missing=valid.filter(x=>!ids.has(x.id));
+  if(!missing.length){setGithubHotelStatus('GitHub consultado: '+valid.length+' hospedagens na cópia; todas já existem neste navegador. Nada foi sobrescrito.');return;}
+  state.hotelCandidates=[...local,...missing];
+  save();renderAll();
+  setGithubHotelStatus('Recuperadas '+missing.length+' hospedagens do GitHub, mantendo as '+local.length+' locais. Registros existentes não foram substituídos.');
+ }catch(e){setGithubHotelStatus('Não foi possível ler o GitHub: '+e.message+'. Nenhum dado local foi alterado.');}
+}
+
 function saveHotelCandidate(event){
  event.preventDefault();
  const form=document.getElementById('hotelCandidateForm');
