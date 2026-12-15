@@ -153,6 +153,27 @@
 .tab-scenario-foot{font-size:11px;color:var(--muted);margin-top:10px}
 @media(max-width:550px){.global-scenario-choices button{padding:9px 7px}.global-scenario-choices button.active{padding:8px 6px}.global-scenario-choices button strong{font-size:17px}.tab-scenario-grid strong{font-size:17px}.tab-scenario-grid>div{padding:8px}.global-scenario-choices{gap:6px}}
 
+
+.real-trip-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.85fr);gap:15px;margin-top:12px}
+.real-trip-map-card{overflow:hidden}
+.real-trip-toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 15px;flex-wrap:wrap}
+.real-trip-toggle{display:flex;gap:6px;flex-wrap:wrap}
+.real-trip-toggle button{border:1px solid #bdd4c5;background:#fff;color:var(--green);padding:8px 11px;border-radius:8px;font-size:12px;cursor:pointer}
+.real-trip-toggle button.active{background:var(--green);color:#fff}
+.real-trip-map{width:100%;height:580px;z-index:0;background:#e5eee8}
+.real-trip-status{font-size:12px;color:var(--muted);padding:8px 16px}
+.real-trip-sidebar{display:grid;align-content:start;gap:12px;max-height:740px;overflow-y:auto}
+.real-trip-sidebar h3{font:normal 21px Georgia,serif;margin:0 0 10px}
+.real-trip-stay{display:flex;gap:10px;border-bottom:1px solid var(--line);padding:10px 0}
+.real-trip-stay strong,.real-trip-leg strong{display:block;font-size:13px}
+.real-trip-stay small,.real-trip-leg span{display:block;font-size:11px;color:var(--muted)}
+.real-trip-stay a,.real-trip-leg a{display:block;font-size:11px;margin-top:4px}
+.real-trip-count{background:var(--green);color:white;border-radius:50%;height:25px;width:25px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px}
+.real-trip-leg{padding:9px 0;border-bottom:1px solid var(--line)}
+.real-trip-alert{border-radius:8px;padding:10px;background:#fff1dc;font-size:12px}
+@media(max-width:900px){.real-trip-layout{grid-template-columns:1fr}.real-trip-sidebar{max-height:none;overflow:visible;grid-template-columns:1fr 1fr}}
+@media(max-width:610px){.real-trip-map{height:430px}.real-trip-sidebar{grid-template-columns:1fr}.real-trip-toggle button{padding:8px 7px;font-size:11px}}
+
 </style>
 
 
@@ -333,39 +354,31 @@
 </section>
 
 <section id="mapa" class="panel hidden">
- <div class="head-row"><div><h2>Mapa da viagem</h2><p class="sub">Roma → Florença → Milão → Roma, com bate-voltas para Bolonha e Pisa.</p></div><span class="pill">🚆 Deslocamentos de trem</span></div>
- <div class="map-layout">
-  <article class="card map-shell">
-   <div class="map-heading"><h3>Itinerário geográfico · 12 a 21/02</h3><p class="sub">O mapa esquemático funciona mesmo sem internet. Se desejar, abra o mapa detalhado usando o botão abaixo.</p></div>
-   <div class="map-actions" style="padding:0 20px 12px"><button type="button" class="btn secondary" id="interactiveMapButton" onclick="showInteractiveMap()">Abrir mapa detalhado (online)</button> <a class="btn secondary" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/Roma,+Italy/Florence,+Italy/Bologna,+Italy/Florence,+Italy/Pisa,+Italy/Florence,+Italy/Milan,+Italy/Roma,+Italy/">Abrir rota no Google Maps ↗</a></div><div id="travelMap" class="map-canvas" aria-label="Mapa interativo com Roma, Florença, Bolonha, Pisa e Milão" style="display:none"></div>
-   <div id="travelMapFallback" class="map-fallback" role="img" aria-label="Mapa esquemático da localização relativa de Pisa, Florença, Bolonha, Milão e Roma, com ligações do roteiro">
-    <svg viewBox="0 0 620 475" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
-      <defs><pattern id="mapdots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1" fill="#87a99a" opacity=".3"/></pattern></defs>
-      <rect width="620" height="475" fill="url(#mapdots)"/>
-      <path d="M130 90 C220 15 390 30 470 140 S520 345 460 460" stroke="#b7cfc0" stroke-width="65" opacity=".18" fill="none" stroke-linecap="round"/>
-      <path d="M460 410 L355 190 L390 80 L355 190 L160 195 L355 190 L260 38 L460 410" stroke="#285f52" stroke-width="4" fill="none" stroke-dasharray="10 8" stroke-linecap="round"/>
-      <g font-family="system-ui,Arial" font-size="15" font-weight="700" fill="#204d41" text-anchor="middle">
-       <circle cx="460" cy="410" r="13" fill="#285f52" stroke="white" stroke-width="4"/><text x="512" y="407">Roma</text><text x="512" y="425" font-size="11" font-weight="400">12–14 e 20–21/02</text>
-       <circle cx="355" cy="190" r="13" fill="#285f52" stroke="white" stroke-width="4"/><text x="360" y="228">Florença</text><text x="360" y="246" font-size="11" font-weight="400">15–17/02</text>
-       <circle cx="390" cy="80" r="13" fill="#285f52" stroke="white" stroke-width="4"/><text x="443" y="79">Bolonha</text><text x="443" y="97" font-size="11" font-weight="400">16/02</text>
-       <circle cx="160" cy="195" r="13" fill="#285f52" stroke="white" stroke-width="4"/><text x="155" y="233">Pisa</text><text x="155" y="251" font-size="11" font-weight="400">17/02</text>
-       <circle cx="260" cy="38" r="13" fill="#285f52" stroke="white" stroke-width="4"/><text x="195" y="30">Milão</text><text x="195" y="48" font-size="11" font-weight="400">18–20/02</text>
-      </g>
-      <text x="26" y="37" fill="#598577" font-family="system-ui,Arial" font-size="12">NORTE ↑ · Esquema geográfico (não em escala)</text>
-    </svg>
-    <div class="map-note">Mapa incorporado: aparece mesmo sem internet. As linhas ilustram a ligação entre as cidades, não o traçado dos trilhos.</div>
+ <div class="head-row"><div><h2>🗺️ Mapa real da viagem</h2><p class="sub">Explore ruas, cidades, estações e os deslocamentos do roteiro sobre o OpenStreetMap. As datas seguem as noites configuradas em Hospedagens.</p></div><span class="pill">Mapa interativo · OpenStreetMap</span></div>
+ <div class="real-trip-layout">
+  <div class="card real-trip-map-card">
+   <div class="real-trip-toolbar">
+    <div class="real-trip-toggle" role="group" aria-label="Pontos no mapa">
+     <button type="button" data-trip-layer="all" onclick="setTripMapLayer('all')">Todos os pontos</button>
+     <button type="button" data-trip-layer="stations" onclick="setTripMapLayer('stations')">Estações</button>
+     <button type="button" data-trip-layer="cities" onclick="setTripMapLayer('cities')">Cidades</button>
+    </div>
+    <button type="button" class="btn secondary" onclick="fitTravelMap()">Enquadrar viagem</button>
    </div>
-   <div class="map-legend">● Cidades do roteiro &nbsp; · &nbsp; Linhas: ligações ilustrativas (não representam linhas ferroviárias reais) &nbsp; · &nbsp; <a href="https://www.trenitalia.com/" target="_blank" rel="noopener noreferrer">Verificar trens ↗</a></div>
-  </article>
-  <div class="map-side">
-   <a class="route-item" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&origin=Roma+Termini%2C+Roma&destination=Firenze+Santa+Maria+Novella%2C+Firenze&travelmode=transit"><span class="route-date">14 FEV · TROCA DE HOTEL</span><h3>Roma → Florença</h3><p>Trem de alta velocidade, cerca de 1h30–1h45. Malas seguem para o hotel em Florença.</p><div class="map-actions"><span class="pill">Ver transporte ↗</span></div></a>
-   <a class="route-item" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&origin=Firenze+Santa+Maria+Novella%2C+Firenze&destination=Bologna+Centrale%2C+Bologna&travelmode=transit"><span class="route-date">16 FEV · BATE-VOLTA</span><h3>Florença ↔ Bolonha</h3><p>Trem de alta velocidade, cerca de 37 minutos por trecho. Passeio gastronômico; malas no hotel.</p><div class="map-actions"><span class="pill">Ver transporte ↗</span></div></a>
-   <a class="route-item" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&origin=Firenze+Santa+Maria+Novella%2C+Firenze&destination=Pisa+Centrale%2C+Pisa&travelmode=transit"><span class="route-date">17 FEV · BATE-VOLTA</span><h3>Florença ↔ Pisa</h3><p>Trem regional, 50–80 minutos por trecho. Dia inteiro em Pisa sem levar as malas grandes.</p><div class="map-actions"><span class="pill">Ver transporte ↗</span></div></a>
-   <a class="route-item" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&origin=Firenze+Santa+Maria+Novella%2C+Firenze&destination=Milano+Centrale%2C+Milano&travelmode=transit"><span class="route-date">18 FEV · TROCA DE HOTEL</span><h3>Florença → Milão</h3><p>Trem de alta velocidade, aproximadamente 1h45–2h. Malas seguem para o hotel em Milão.</p><div class="map-actions"><span class="pill">Ver transporte ↗</span></div></a>
-    <a class="route-item" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;origin=Milano+Centrale&amp;destination=Roma+Termini&amp;travelmode=transit"><span class="route-date">20 FEV · TROCA DE HOTEL</span><h3>Milão → Roma</h3><p>Trem direto de alta velocidade, aproximadamente 3–3h30. Última noite particular em Roma.</p><div class="map-actions"><span class="pill">Ver transporte ↗</span></div></a>
-</div>
+   <div class="map-canvas real-trip-map" id="travelMap" aria-label="Mapa geográfico real com cidades, estações e deslocamentos da Itália"></div>
+   <div class="real-trip-status" id="travelMapStatus" role="status" aria-live="polite">Preparando mapa...</div>
+   <p class="note" style="padding:0 16px 13px">Os pontos estão em coordenadas geográficas reais; as linhas tracejadas indicam <strong>ligações entre estações</strong>, não o percurso exato sobre os trilhos. Para horários e itinerários efetivos, abra cada trecho no Google Maps.</p>
+  </div>
+  <aside class="real-trip-sidebar">
+   <div class="card pad"><h3>Etapas da viagem</h3><div id="realTripMapStays"></div></div>
+   <div class="card pad"><h3>Deslocamentos de trem e aeroporto</h3><div id="realTripMapLegs"></div></div>
+  </aside>
  </div>
- <div class="card pad section"><h3>Noites por cidade</h3><div class="map-routes"><span class="pill">🏛️ Roma · 12–14/02 · 2 noites</span><span class="pill">🎨 Florença · 14–18/02 · 4 noites</span><span class="pill">🏙️ Milão · 18–20/02 · 2 noites</span><span class="pill">🏛️ Roma · 20–21/02 · 1 noite</span></div><p class="map-footnote">Etapa corporativa: o SKO da UiPath ocorre em Roma entre 8 e 12/02. O orçamento considera apenas a parte particular de 12 a 21/02 (9 noites). Confirme o check-out do hotel corporativo antes de reservar a primeira hospedagem.</p></div>
+ <div class="card pad section">
+  <h3>Estações e hospedagens</h3>
+  <p class="sub">Os marcadores das estações ajudam a comparar a localização dos Airbnbs. Na aba Transportes você pode consultar cada cidade em detalhe.</p>
+  <div class="button-row"><button type="button" class="btn secondary" onclick="showTab('transportes')">Ver transportes por cidade ↗</button><button type="button" class="btn secondary" onclick="showTab('reservas')">Comparar hospedagens ↗</button><a class="btn secondary" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/">Abrir OpenStreetMap ↗</a></div>
+ </div>
 </section>
 
 <section id="reservas" class="panel hidden"><div class="head-row"><div><h2>Hospedagens e reservas</h2><p class="sub">Use esta página como sua lista de compras e confirmações.</p></div></div><section class="section" id="hotelPlanner">
@@ -1054,44 +1067,126 @@ function renderAttractions(){
  observeAttractionPhotos();
  scheduleEuroConversions();
 }
-function initTravelMap(){
- // A visualização offline incorporada permanece como padrão para que o mapa nunca fique vazio.
- const fallback=document.getElementById('travelMapFallback');
- if(fallback)fallback.style.display='block';
+
+const TRIP_MAIN_STOPS=[
+ {name:'Roma Termini',city:'Roma',lat:41.9009,lng:12.5015,code:'roma'},
+ {name:'Firenze Santa Maria Novella',city:'Florença',lat:43.7765,lng:11.2488,code:'florenca'},
+ {name:'Milano Centrale',city:'Milão',lat:45.4857,lng:9.2042,code:'milao'}
+];
+const TRIP_EXTRA_STOPS=[
+ {name:'Bologna Centrale',city:'Bolonha',lat:44.5051,lng:11.3415,code:'bolonha'},
+ {name:'Pisa Centrale',city:'Pisa',lat:43.7084,lng:10.3987,code:'pisa'},
+ {name:'Fiumicino Aeroporto',city:'Roma',lat:41.7931,lng:12.2515,code:'fco'}
+];
+let realTripMap=null,realTripLayerGroup=null,tripMapSelectedLayer='all',tripMapLoadVersion=0,tripMapBounds=null;
+function tripCityPoint(name){return TRIP_MAIN_STOPS.concat(TRIP_EXTRA_STOPS).find(x=>x.name===name);}
+function tripMapDayLabel(date){return String(date).padStart(2,'0')+'/02';}
+function tripMapStays(){
+ const b=state.lodgingPlan.bounds;
+ return HOTEL_KEYS.map((key,i)=>({name:HOTEL_CITIES[i],city:HOTEL_LABELS[i],from:b[i],to:b[i+1],nights:b[i+1]-b[i],station:TRANSPORT_HOTEL_STATION[i]}));
 }
-function showInteractiveMap(){
- const target=document.getElementById('travelMap');
- const fallback=document.getElementById('travelMapFallback');
- const button=document.getElementById('interactiveMapButton');
- if(typeof L==='undefined'){
-  alert('O mapa detalhado precisa de internet. O mapa incorporado continua disponível logo abaixo.');
-  return;
+function tripMapLegs(){
+ return transportLegs().map(l=>({date:l.date,mode:l.mode,from:l.from,to:l.to,returnTrip:!!l.returnTrip,details:l.details})).filter(l=>tripCityPoint(l.from)&&tripCityPoint(l.to));
+}
+function tripMapMarkers(){
+ const cities=TRIP_MAIN_STOPS.concat(TRIP_EXTRA_STOPS.slice(0,2));
+ if(tripMapSelectedLayer==='cities')return cities.map(x=>({...x,kind:'city'}));
+ const stations=TRIP_MAIN_STOPS.concat(TRIP_EXTRA_STOPS);
+ if(tripMapSelectedLayer==='stations')return stations.map(x=>({...x,kind:'station'}));
+ return stations.map(x=>({...x,kind:'station'}));
+}
+function setTripMapLayer(layer){
+ if(!['all','stations','cities'].includes(layer))return;
+ tripMapSelectedLayer=layer;renderTripMapControls();updateTripMapLayers();
+}
+function renderTripMapControls(){
+ const box=document.getElementById('mapa');
+ if(!box)return;
+ box.querySelectorAll('[data-trip-layer]').forEach(btn=>btn.classList.toggle('active',btn.dataset.tripLayer===tripMapSelectedLayer));
+}
+function fitTravelMap(){
+ if(realTripMap&&tripMapBounds){realTripMap.fitBounds(tripMapBounds,{padding:[35,35],maxZoom:9});}
+ else initTravelMap();
+}
+function renderTripMapDetails(){
+ const stays=document.getElementById('realTripMapStays'),legs=document.getElementById('realTripMapLegs');
+ if(!stays||!legs)return;
+ stays.innerHTML=tripMapStays().map((x,i)=>{
+  return '<div class="real-trip-stay"><span class="real-trip-count">'+(i+1)+'</span><div><strong>'+esc(x.name)+'</strong><small>'+tripMapDayLabel(x.from)+'–'+tripMapDayLabel(x.to)+' · '+x.nights+' noite(s)</small><a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.station+', Itália')+'" target="_blank" rel="noopener noreferrer">'+esc(x.station)+' ↗</a></div></div>';
+ }).join('');
+ const all=tripMapLegs();
+ legs.innerHTML=all.map((l,i)=>'<div class="real-trip-leg"><span>'+tripMapDayLabel(l.date)+' · '+esc(l.mode)+'</span><strong>'+esc(l.from)+' → '+esc(l.to)+(l.returnTrip?' → '+esc(l.from):'')+'</strong><a href="'+transportMapsSearch(l.from,l.to)+'" target="_blank" rel="noopener noreferrer">Consultar transporte público ↗</a></div>').join('')||'<p>Sem deslocamentos.</p>';
+ const missing=transportDayTrips().filter(x=>x.date===null).map(x=>x.city);
+ if(missing.length)legs.innerHTML+='<p class="real-trip-alert">⚠ Sem dia livre suficiente em Florença para '+esc(missing.join(' e '))+'. Ajuste as noites.</p>';
+}
+function updateTripMapLayers(){
+ if(!realTripMap||!window.L)return;
+ if(realTripLayerGroup)realTripMap.removeLayer(realTripLayerGroup);
+ realTripLayerGroup=L.layerGroup().addTo(realTripMap);
+ const stops=tripMapMarkers(),legs=tripMapLegs();
+ const allCoordinates=[];
+ // Rotas são ligações geográficas entre pontos, não geometria ferroviária.
+ if(tripMapSelectedLayer!=='cities'){
+  for(const leg of legs){
+   const a=tripCityPoint(leg.from),b=tripCityPoint(leg.to);
+   if(!a||!b)continue;
+   const color=leg.mode==='Bate-volta'?'#ba8650':leg.mode.includes('Aeroporto')||leg.mode.includes('aeroporto')?'#64748b':'#285f52';
+   L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color,weight:3,opacity:.84,dashArray:'7 9'}).addTo(realTripLayerGroup).bindPopup(esc(leg.mode)+' · '+tripMapDayLabel(leg.date)+'<br>'+esc(leg.from)+' → '+esc(leg.to));
+  }
  }
- if(travelMapInitialized){target.style.display='block';fallback.style.display='none';return;}
- button.textContent='Carregando mapa...';button.disabled=true;
- let map;
- try{
-  target.style.display='block';
-  map=L.map(target,{scrollWheelZoom:false,zoomControl:true});
-  const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'});
-  const places=[
-   {name:'Roma',coords:[41.9028,12.4964],description:'12–14/02 · 2 noites'},
-   {name:'Florença',coords:[43.7696,11.2558],description:'14–18/02 · 4 noites'},
-   {name:'Bolonha',coords:[44.4949,11.3426],description:'16/02 · Bate-volta'},
-   {name:'Pisa',coords:[43.7228,10.4017],description:'17/02 · Bate-volta'},
-   {name:'Milão',coords:[45.4642,9.1900],description:'18–20/02 · 2 noites'}
-  ];
-  places.forEach((p,i)=>{const pin=L.divIcon({className:'',html:'<div class="pin-marker">'+(i+1)+'</div>',iconSize:[32,32],iconAnchor:[16,16]});L.marker(p.coords,{icon:pin}).addTo(map).bindPopup('<strong>'+p.name+'</strong><br>'+p.description);});
-  L.polyline([[41.9028,12.4964],[43.7696,11.2558],[44.4949,11.3426],[43.7696,11.2558],[43.7228,10.4017],[43.7696,11.2558],[45.4642,9.1900]],{color:'#285f52',weight:3,opacity:.82,dashArray:'8 8'}).addTo(map);
-  map.fitBounds(L.latLngBounds(places.map(x=>x.coords)).pad(.18));
-  let loaded=false;
-  tiles.once('tileload',()=>{loaded=true;fallback.style.display='none';target.style.display='block';travelMapInitialized=true;button.textContent='Mapa detalhado aberto';button.disabled=false;setTimeout(()=>map.invalidateSize(),100);});
-  tiles.on('tileerror',()=>{if(!loaded){fallback.style.display='block';target.style.display='none';button.textContent='Tentar abrir mapa online';button.disabled=false;}});
-  tiles.addTo(map);
-  setTimeout(()=>{if(!loaded){fallback.style.display='block';target.style.display='none';button.textContent='Tentar abrir mapa online';button.disabled=false;}},4500);
-  setTimeout(()=>map.invalidateSize(),100);
- }catch(e){target.style.display='none';fallback.style.display='block';button.textContent='Tentar abrir mapa online';button.disabled=false;}
+ const visited=tripMapStays();
+ for(const p of stops){
+  const isDayTrip=p.code==='pisa'||p.code==='bolonha';
+  if(tripMapSelectedLayer==='cities'&&p.code==='fco')continue;
+  const sameCity=visited.filter(v=>v.city===p.city),days=sameCity.map(v=>tripMapDayLabel(v.from)+'–'+tripMapDayLabel(v.to)).join(' / ');
+  const text=p.name+'<br>'+((isDayTrip?'Bate-volta':days||'Ponto de transporte'));
+  const color=p.kind==='city'?'#bb8b53':isDayTrip?'#bb8b53':'#285f52';
+  const marker=L.circleMarker([p.lat,p.lng],{radius:11,weight:3,color:'#fff',fillColor:color,fillOpacity:.98});
+  marker.addTo(realTripLayerGroup).bindPopup('<strong>'+esc(p.city)+'</strong><br>'+esc(text));
+  marker.bindTooltip(p.city+(p.kind==='city'?'':' · '+p.name),{direction:'top',offset:[0,-10]});
+  allCoordinates.push([p.lat,p.lng]);
+ }
+ if(allCoordinates.length){tripMapBounds=L.latLngBounds(allCoordinates);}
 }
+function showTripMapFallback(){
+ const host=document.getElementById('travelMap'),status=document.getElementById('travelMapStatus');
+ if(!host)return;
+ if(realTripMap){realTripMap.remove();realTripMap=null;}
+ host.replaceChildren();
+ const iframe=document.createElement('iframe');
+ iframe.title='Mapa real de Roma, Florença, Pisa, Bolonha e Milão — OpenStreetMap';
+ iframe.src='https://www.openstreetmap.org/export/embed.html?bbox=8.4%2C41.25%2C13.4%2C46.2&layer=mapnik';
+ iframe.loading='lazy';iframe.style.cssText='width:100%;height:100%;border:0';
+ host.appendChild(iframe);
+ if(status)status.textContent='Mapa real do OpenStreetMap · modo alternativo. Confira as estações na lista ao lado.';
+}
+async function initTravelMap(){
+ const root=document.getElementById('mapa'),host=document.getElementById('travelMap'),status=document.getElementById('travelMapStatus');
+ if(!root||!host||root.classList.contains('hidden'))return;
+ const version=++tripMapLoadVersion;
+ renderTripMapDetails();renderTripMapControls();
+ if(realTripMap){
+  updateTripMapLayers();setTimeout(()=>{if(realTripMap)realTripMap.invalidateSize()},80);return;
+ }
+ if(status)status.textContent='Carregando mapa interativo...';
+ // O fallback utiliza mapa real, nunca um esquema desenhado.
+ showTripMapFallback();
+ const loaded=await loadTransportLeaflet();
+ if(!loaded||version!==tripMapLoadVersion||root.classList.contains('hidden'))return;
+ try{
+  host.replaceChildren();
+  realTripMap=L.map(host,{scrollWheelZoom:false,preferCanvas:true,zoomControl:true});
+  const tiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'});
+  let hasTiles=false;
+  tiles.once('tileload',()=>{hasTiles=true;if(status)status.textContent='Mapa interativo: use zoom, arraste e toque nas cidades ou estações.';});
+  tiles.addTo(realTripMap);
+  updateTripMapLayers();
+  fitTravelMap();
+  setTimeout(()=>{if(realTripMap)realTripMap.invalidateSize()},100);
+  setTimeout(()=>{if(version===tripMapLoadVersion&&!hasTiles){showTripMapFallback();}},10000);
+ }catch(e){console.warn('Mapa Leaflet indisponível:',e);showTripMapFallback();}
+}
+function showInteractiveMap(){initTravelMap();}
 
 function renderMetrics(){let completed=TASKS.filter(t=>state.tasks[t.id]).length;document.getElementById('metrics').innerHTML=`<div class="card metric"><div class="label">Orçamento estimado</div><div class="value">${eur(estimate())}</div><div class="tiny">Inclui taxas e contingência</div></div><div class="card metric"><div class="label">Gasto registrado</div><div class="value">${eur(spent())}</div><div class="tiny">Pagamentos efetivamente lançados</div></div><div class="card metric"><div class="label">Saldo do orçamento</div><div class="value" style="color:${estimate()-spent()<0?'var(--red)':'var(--green)'}">${eur(estimate()-spent())}</div><div class="tiny">Estimativa menos gasto registrado</div></div><div class="card metric"><div class="label">Reservas concluídas</div><div class="value">${completed}/${TASKS.length}</div><div class="progress"><span style="width:${completed/TASKS.length*100}%"></span></div></div>`}
 function renderOverview(){document.getElementById('summaryRows').innerHTML=DAYS.map(d=>`<tr><td><strong>${d.short}</strong></td><td>${esc(d.place)}</td><td>${esc(d.highlight)}</td><td class="num">${eur(base(d))}</td><td class="num">${eur(spent(null,d.date))}</td></tr>`).join('')+`<tr class="total"><td colspan="3">Subtotal dos dias (sem taxas e reserva para imprevistos)</td><td class="num">${eur(sum(DAYS.map(base)))}</td><td class="num">${eur(spent())}</td></tr>`;document.getElementById('overviewTasks').innerHTML=TASKS.filter(t=>!state.tasks[t.id]).slice(0,5).map(t=>`<div class="task-item"><span>□</span><div><strong>${esc(t.name)}</strong><div class="task-desc">${esc(t.desc)}</div></div></div>`).join('')||'<div class="empty">Todas as tarefas foram marcadas como concluídas!</div>';document.getElementById('overviewLodging').innerHTML=HOTEL_KEYS.map((key,i)=>`<div class="task-item"><span class="pill">${hotelNight(i)} ${hotelNight(i)===1?'noite':'noites'}</span><div><strong>${HOTEL_CITIES[i]}</strong><div class="task-desc">${hotelRange(state.lodgingPlan.bounds[i],state.lodgingPlan.bounds[i+1])} · ${eur(hotelCost(i))} previstos</div></div></div>`).join('')}
@@ -1405,6 +1500,6 @@ function renderGlobalScenarioPanels(){
  }
 }
 
-function renderAll(){renderBudgetScenarios();renderGlobalScenarioPanels();renderFlightChecklist();renderFootball();renderTransports();renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
+function renderAll(){if(document.getElementById('mapa')&&!document.getElementById('mapa').classList.contains('hidden'))initTravelMap();renderBudgetScenarios();renderGlobalScenarioPanels();renderFlightChecklist();renderFootball();renderTransports();renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
 let attractionDaySelect=document.getElementById('attractionDay');attractionDaySelect.innerHTML='<option value="all">Todos os dias</option>'+DAYS.map(d=>`<option value="${d.date}">${esc(d.short)} · ${esc(d.place)}</option>`).join('');let dateSelect=document.getElementById('expenseDate');dateSelect.innerHTML=DAYS.map(d=>`<option value="${d.date}">${d.short} · ${esc(d.place)}</option>`).join('');document.getElementById('expenseCategory').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('expenseName').value.trim();let amount=Number(document.getElementById('expenseAmount').value);if(!name||!(amount>0))return;if(editingExpenseId){let target=state.expenses.find(x=>x.id===editingExpenseId);if(target){Object.assign(target,{name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}}else{state.expenses.push({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}save();renderAll();cancelExpenseEdit();dateSelect.value='2027-02-12';document.getElementById('expenseName').focus()});document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.estimates||!Array.isArray(data.expenses))throw Error('Formato inválido');if(!confirm('Importar dados substituirá os valores e lançamentos atuais. Continuar?'))return;state={estimates:{...initial().estimates,...data.estimates},exchangeRate:(Number(data.exchangeRate)>0?Number(data.exchangeRate):6.20),tasks:data.tasks||{},expenses:data.expenses.filter(x=>x&&typeof x.name==='string'&&Number.isFinite(Number(x.amount))&&DAYS.some(d=>d.date===x.date)),attractions:data.attractions||{},attractionRatings:data.attractionRatings||{},dailyOverrides:data.dailyOverrides||{},lodgingPlan:data.lodgingPlan||null,hotelCandidates:Array.isArray(data.hotelCandidates)?data.hotelCandidates:[]};if(validHotelPlan(state.lodgingPlan))syncLodgingBudget();else state.lodgingPlan=hotelDefaultPlan();save();renderAll();alert('Dados importados com sucesso.')}catch(err){alert('Não foi possível importar: arquivo inválido.')}finally{e.target.value=''}});document.getElementById('hotelCandidateForm').addEventListener('submit',saveHotelCandidate);document.getElementById('hcPrice').addEventListener('input',renderHotelPriceCompare);document.getElementById('hcStay').addEventListener('change',renderHotelPriceCompare);if(state.estimates.hotel===1430 || state.estimates.hotel===1420){syncLodgingBudget();}renderAll();initEuroConversion();
 </script></body></html>
