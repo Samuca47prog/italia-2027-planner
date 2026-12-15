@@ -130,6 +130,29 @@
 .scenario-option-note{font-size:11px;color:var(--muted);margin-top:6px}
 @media(max-width:750px){.scenario-hotel-grid{grid-template-columns:repeat(2,1fr)}.scenario-summary{grid-template-columns:1fr 1fr}}
 @media(max-width:480px){.scenario-summary{grid-template-columns:1fr}.scenario-hotel-grid{grid-template-columns:1fr 1fr}}
+
+.global-scenarios{padding:15px 18px;margin:12px 0 20px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.global-scenario-title{display:flex;gap:9px 18px;flex-wrap:wrap;align-items:baseline;margin-bottom:12px}
+.global-scenario-title strong{font-size:15px}
+.global-scenario-title span{font-size:12px;color:var(--muted)}
+.global-scenario-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.global-scenario-choices button{min-width:0;border:1px solid #d1dfd4;text-align:left;padding:10px 12px;border-radius:10px;background:#f9fbfa;color:var(--ink);cursor:pointer}
+.global-scenario-choices button.active{border:2px solid var(--green);background:#e9f5ed;padding:9px 11px}
+.global-scenario-choices button strong{display:block;font:normal 22px Georgia,serif;color:var(--green)}
+.global-scenario-choices button small{display:block;color:var(--muted);font-size:11px}
+.global-scenario-detail{font-size:12px;color:var(--muted);margin-top:11px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.global-scenario-detail button{font:inherit;color:var(--green);background:none;border:0;text-decoration:underline;cursor:pointer}
+.tab-scenario-panel{border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px 15px;margin:14px 0 20px}
+.tab-scenario-panel h3{font-size:15px;margin:0 0 5px}
+.tab-scenario-panel p{color:var(--muted);font-size:12px;margin:0 0 11px}
+.tab-scenario-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.tab-scenario-grid>div{background:#f5f8f5;padding:10px;border-radius:9px;min-width:0}
+.tab-scenario-grid>div.selected{background:#e6f4e9;outline:2px solid var(--green)}
+.tab-scenario-grid strong{font:normal 20px Georgia,serif;display:block}
+.tab-scenario-grid small{font-size:11px;color:var(--muted);display:block}
+.tab-scenario-foot{font-size:11px;color:var(--muted);margin-top:10px}
+@media(max-width:550px){.global-scenario-choices button{padding:9px 7px}.global-scenario-choices button.active{padding:8px 6px}.global-scenario-choices button strong{font-size:17px}.tab-scenario-grid strong{font-size:17px}.tab-scenario-grid>div{padding:8px}.global-scenario-choices{gap:6px}}
+
 </style>
 
 
@@ -239,6 +262,13 @@
 <header class="hero"><div class="hero-inner"><div class="kicker">Nosso planejamento de viagem</div><h1>Itália, fevereiro de 2027</h1><p>Roma, Florença, Bolonha, Pisa e Milão. GSKO UiPath de 8 a 12/02; viagem particular de 12 a 21/02, com Florença a partir de 14/02. Ida por Roma em 08/02; volta por Roma em 21/02, chegando a POA em 22/02.</p><div class="hero-chips"><span>📅 12–21 de fevereiro</span><span>🛏️ 9 noites</span><span>👥 2 viajantes</span><span>🚆 Trem entre cidades</span><span>✈️ Ida e volta por Roma</span></div></div></header>
 <main class="shell">
 <nav class="nav" aria-label="Seções"><button class="tab active" data-tab="visao">Visão geral</button><button class="tab" data-tab="roteiro">Roteiro diário</button><button class="tab" data-tab="voos">✈️ Voos</button><button class="tab" data-tab="atracoes">📸 Guia de atrações</button><button class="tab" data-tab="mapa">🗺️ Mapa da viagem</button><button class="tab" data-tab="reservas">Hospedagens e reservas</button><button class="tab" data-tab="transportes">🚆 Transportes</button><button class="tab" data-tab="futebol">⚽ Futebol</button><button class="tab" data-tab="previsao">📊 Previsão por dia</button><button class="tab" data-tab="financeiro">Orçamento e gastos</button></nav>
+
+<div class="global-scenarios" id="globalScenarios" aria-label="Comparar cenários de orçamento">
+ <div class="global-scenario-title"><strong>💶 Comparação de custos da viagem</strong><span>Para 2 pessoas · viagem particular · 9 noites · sem passagens internacionais</span></div>
+ <div class="global-scenario-choices" id="globalScenarioChoices"></div>
+ <div class="global-scenario-detail" id="globalScenarioDetail"></div>
+</div>
+
 <div class="exchange-bar" id="exchangeBar">
   <div class="exchange-heading"><strong>💶 Conversão EUR → BRL</strong><span>Cada preço em euros mostra sua estimativa em reais ao lado.</span></div>
   <label class="exchange-field" for="eurRate">€ 1 = R$ <input id="eurRate" type="number" min="0.01" max="100" step="0.01" inputmode="decimal" value="6.20" aria-label="Cotação do euro em reais"></label>
@@ -1231,7 +1261,7 @@ function setExchangeRate(rate){
  state.exchangeRate=v;
  document.getElementById('eurRate').value=v.toFixed(2);
  document.getElementById('exchangeRateStatus').textContent='Cotação personalizada: € 1 = '+brlFormatter.format(v)+' • salva no navegador e no backup';
- save();renderBudgetScenarios();renderDailyBudget();renderHotelPlanner();renderFootball();scheduleEuroConversions();
+ save();renderBudgetScenarios();renderGlobalScenarioPanels();renderDailyBudget();renderHotelPlanner();renderFootball();scheduleEuroConversions();
 }
 function initEuroConversion(){
  const input=document.getElementById('eurRate');
@@ -1257,7 +1287,7 @@ const SCENARIO_DATA={
 };
 const SCENARIO_KEYS=['baixo','medio','alto'];
 const SCENARIO_CATS=['hotel','food','transport','tickets','tax','extra'];
-let scenarioViewed=SCENARIO_DATA[state.budgetScenario] ? state.budgetScenario : 'medio';
+let scenarioViewed=SCENARIO_DATA[state.scenarioViewed] ? state.scenarioViewed : (SCENARIO_DATA[state.budgetScenario] ? state.budgetScenario : 'medio');
 function budgetScenarioLodging(key){
  const p=SCENARIO_DATA[key],b=state.lodgingPlan.bounds;
  return p.rates.reduce((n,v,i)=>n+v*(b[i+1]-b[i]),0);
@@ -1267,7 +1297,7 @@ function scenarioCategoryAmount(key,category){
  return category==='hotel'?budgetScenarioLodging(key):SCENARIO_DATA[key][category];
 }
 function scenarioTag(kind){return '<span class="scenario-tier '+kind+'">'+({baixo:'Econômico',medio:'Intermediário',alto:'Confortável'}[kind]||'')+'</span>';}
-function chooseBudgetScenario(key){if(!SCENARIO_DATA[key])return;scenarioViewed=key;renderBudgetScenarios();}
+function chooseBudgetScenario(key){if(!SCENARIO_DATA[key])return;scenarioViewed=key;state.scenarioViewed=key;save();renderBudgetScenarios();renderGlobalScenarioPanels();}
 function renderBudgetScenarios(){
  const root=document.getElementById('budgetScenarioLab');if(!root)return;
  const p=SCENARIO_DATA[scenarioViewed],rate=Number(state.exchangeRate)||6.20;
@@ -1311,6 +1341,70 @@ function categorizeHotelCandidate(item){
  return 'alto';
 }
 
-function renderAll(){renderBudgetScenarios();renderFlightChecklist();renderFootball();renderTransports();renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
+
+const SCENARIO_VIEW_BY_TAB={
+ visao:{title:'Orçamento geral da viagem particular',category:null,explain:'Totais estimados para 2 pessoas, sem o voo internacional já comprado.'},
+ roteiro:{title:'Gasto médio por dia',category:'daily',explain:'Média dos 10 dias de viagem particular, incluindo as 9 noites de hospedagem.'},
+ voos:{title:'Voos comprados × gastos locais',category:'flights',explain:'Passagem da acompanhante já paga: R$ 7.031,98 em qualquer cenário. Esse valor não muda com o perfil de gastos e é somado apenas neste resumo.'},
+ atracoes:{title:'Ingressos, passeios e atrações',category:'tickets',explain:'Estimativa para os dois viajantes. Verifique os preços de cada atração antes de reservar.'},
+ mapa:{title:'Transportes no roteiro',category:'transport',explain:'Trens entre cidades, deslocamentos urbanos e traslados previstos; horários e bilhetes continuam sujeitos a pesquisa.'},
+ reservas:{title:'Hospedagens por cenário',category:'hotel',explain:'Estimativa total das 9 noites para 2 pessoas. Os Airbnbs salvos têm classificação própria conforme a cotação encontrada.'},
+ transportes:{title:'Trens e transporte público',category:'transport',explain:'Compare orçamento para trem, metrô, ônibus e traslados para 2 pessoas.'},
+ futebol:{title:'Passeios e ingressos',category:'tickets',explain:'A categoria inclui atrações turísticas; um jogo de futebol pode exigir verba extra. Preços de partidas não estão garantidos.'},
+ previsao:{title:'Estimativa do período completo',category:'total',explain:'Os filtros diários abaixo mostram o orçamento aplicado; esta comparação mostra o total dos 10 dias de cada cenário.'}
+};
+function formatScenarioCurrency(amount){const rate=Number(state.exchangeRate)||6.2;return brlFormatter.format(amount*rate);}
+function scenarioTabAmount(key,tabCategory){
+ if(tabCategory==='daily')return budgetScenarioTotal(key)/10;
+ if(tabCategory==='flights')return budgetScenarioTotal(key)+(7031.98/(Number(state.exchangeRate)||6.2));
+ if(!tabCategory||tabCategory==='total')return budgetScenarioTotal(key);
+ return scenarioCategoryAmount(key,tabCategory);
+}
+function renderGlobalScenarioPanels(){
+ const choices=document.getElementById('globalScenarioChoices');
+ if(!choices)return;
+ choices.innerHTML=SCENARIO_KEYS.map(key=>{
+  const p=SCENARIO_DATA[key],amount=budgetScenarioTotal(key);
+  return '<button type="button" data-global-scenario="'+key+'" aria-pressed="'+(scenarioViewed===key)+'" class="'+(scenarioViewed===key?'active':'')+'" onclick="chooseBudgetScenario(\''+key+'\')"><span class="scenario-tier '+key+'">'+p.label+'</span><strong>'+eur(amount)+'</strong><small>'+formatScenarioCurrency(amount)+'</small></button>';
+ }).join('');
+ const p=SCENARIO_DATA[scenarioViewed];
+ document.getElementById('globalScenarioDetail').innerHTML='<span><strong>'+p.label+':</strong> '+esc(p.desc)+' · <em>Comparar não altera seus valores salvos.</em></span><button type="button" onclick="showTab(\'financeiro\');document.getElementById(\'budgetScenarioLab\').scrollIntoView({behavior:\'smooth\'})">Ver tabela e aplicar ↗</button>';
+ for(const [tab,info] of Object.entries(SCENARIO_VIEW_BY_TAB)){
+  const host=document.getElementById(tab);if(!host)continue;
+  let panel=host.querySelector('.tab-scenario-panel');
+  if(!panel){
+   panel=document.createElement('div');panel.className='tab-scenario-panel';panel.setAttribute('aria-label','Comparação de orçamento para esta aba');
+   const heading=host.querySelector(':scope > .head-row');
+   if(heading)heading.insertAdjacentElement('afterend',panel);else host.prepend(panel);
+  }
+  panel.replaceChildren();
+  const h=document.createElement('h3');h.textContent='💶 '+info.title;panel.appendChild(h);
+  const desc=document.createElement('p');desc.textContent=info.explain;panel.appendChild(desc);
+  const grid=document.createElement('div');grid.className='tab-scenario-grid';
+  for(const key of SCENARIO_KEYS){
+   const amount=scenarioTabAmount(key,info.category);
+   const cell=document.createElement('div');if(key===scenarioViewed)cell.classList.add('selected');
+   const label=document.createElement('span');label.className='scenario-tier '+key;label.textContent=SCENARIO_DATA[key].label;
+   const value=document.createElement('strong');
+   const price=document.createElement('small');
+   if(info.category==='flights'){
+    value.textContent=brlFormatter.format(budgetScenarioTotal(key)*(Number(state.exchangeRate)||6.2)+7031.98);
+    price.textContent='Inclui R$ 7.031,98 de voo pago';
+   }else{
+    value.textContent=eur(amount);
+    price.textContent=formatScenarioCurrency(amount)+(info.category==='daily'?' / dia':'');
+   }
+   cell.append(label,value,price);grid.appendChild(cell);
+  }
+  panel.appendChild(grid);
+  if(info.category==='hotel'){
+   const foot=document.createElement('div');foot.className='tab-scenario-foot';
+   foot.textContent='Referência por noite em cada cidade: '+SCENARIO_DATA[scenarioViewed].rates.map((r,i)=>HOTEL_LABELS[i]+' '+eur(r)).join(' · ');
+   panel.appendChild(foot);
+  }
+ }
+}
+
+function renderAll(){renderBudgetScenarios();renderGlobalScenarioPanels();renderFlightChecklist();renderFootball();renderTransports();renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
 let attractionDaySelect=document.getElementById('attractionDay');attractionDaySelect.innerHTML='<option value="all">Todos os dias</option>'+DAYS.map(d=>`<option value="${d.date}">${esc(d.short)} · ${esc(d.place)}</option>`).join('');let dateSelect=document.getElementById('expenseDate');dateSelect.innerHTML=DAYS.map(d=>`<option value="${d.date}">${d.short} · ${esc(d.place)}</option>`).join('');document.getElementById('expenseCategory').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('expenseName').value.trim();let amount=Number(document.getElementById('expenseAmount').value);if(!name||!(amount>0))return;if(editingExpenseId){let target=state.expenses.find(x=>x.id===editingExpenseId);if(target){Object.assign(target,{name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}}else{state.expenses.push({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}save();renderAll();cancelExpenseEdit();dateSelect.value='2027-02-12';document.getElementById('expenseName').focus()});document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.estimates||!Array.isArray(data.expenses))throw Error('Formato inválido');if(!confirm('Importar dados substituirá os valores e lançamentos atuais. Continuar?'))return;state={estimates:{...initial().estimates,...data.estimates},exchangeRate:(Number(data.exchangeRate)>0?Number(data.exchangeRate):6.20),tasks:data.tasks||{},expenses:data.expenses.filter(x=>x&&typeof x.name==='string'&&Number.isFinite(Number(x.amount))&&DAYS.some(d=>d.date===x.date)),attractions:data.attractions||{},attractionRatings:data.attractionRatings||{},dailyOverrides:data.dailyOverrides||{},lodgingPlan:data.lodgingPlan||null,hotelCandidates:Array.isArray(data.hotelCandidates)?data.hotelCandidates:[]};if(validHotelPlan(state.lodgingPlan))syncLodgingBudget();else state.lodgingPlan=hotelDefaultPlan();save();renderAll();alert('Dados importados com sucesso.')}catch(err){alert('Não foi possível importar: arquivo inválido.')}finally{e.target.value=''}});document.getElementById('hotelCandidateForm').addEventListener('submit',saveHotelCandidate);document.getElementById('hcPrice').addEventListener('input',renderHotelPriceCompare);document.getElementById('hcStay').addEventListener('change',renderHotelPriceCompare);if(state.estimates.hotel===1430 || state.estimates.hotel===1420){syncLodgingBudget();}renderAll();initEuroConversion();
 </script></body></html>
