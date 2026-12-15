@@ -107,6 +107,29 @@
 
 .football-day-reminder{margin:14px 0;padding:13px 15px;background:#eef5ef;border-left:4px solid #285f52;border-radius:9px;font-size:13px}.football-day-reminder strong{display:block;margin-bottom:5px}.football-day-reminder p{margin:4px 0 10px}.football-day-reminder button{font-size:12px}
 .flight-paid{font:normal 36px Georgia,serif;color:var(--green);margin:14px 0}.flight-fare-row{display:flex;justify-content:space-between;gap:15px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.flight-fare-row span{color:var(--muted)}.flight-fare-row strong{text-align:right}.flight-finance{background:#eef5ef;border-radius:10px;border:1px solid #ceded1;padding:15px;margin:15px 0}.flight-finance strong{display:block;font:normal 24px Georgia,serif;color:var(--green)}.flight-finance span{color:var(--muted);font-size:12px}
+
+.scenario-switch{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.scenario-switch button{border:1px solid #c8d8ce;background:#fff;color:var(--green);border-radius:9px;padding:10px 14px;font-weight:700}
+.scenario-switch button.active{background:var(--green);color:#fff}
+.scenario-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:13px 0 18px}
+.scenario-summary>div{padding:16px;border-radius:12px;border:1px solid var(--line);background:#f9fbf8}
+.scenario-summary strong{font:normal 26px Georgia,serif;display:block;margin:6px 0;color:var(--green)}
+.scenario-summary span{color:var(--muted);font-size:12px}
+.scenario-table{width:100%}
+.scenario-table td,.scenario-table th{padding:11px 8px}
+.scenario-table .active-scenario{background:#e8f3eb;font-weight:750}
+.scenario-tier{display:inline-block;border-radius:7px;padding:2px 7px;font-size:11px;font-weight:750;white-space:nowrap;background:#eef2f0;color:#305a46}
+.scenario-tier.baixo{background:#e3f4e9;color:#235d3b}.scenario-tier.medio{background:#eef2ff;color:#3c5481}.scenario-tier.alto{background:#fff0db;color:#765326}
+.scenario-details{margin:17px 0}
+.scenario-details h4{font-size:15px;margin:0 0 10px}
+.scenario-hotel-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.scenario-hotel-grid>div{border-radius:10px;background:#f3f7f4;padding:12px;font-size:12px}
+.scenario-hotel-grid strong{display:block;margin:4px 0;font-size:15px}
+.scenario-daily-shortcut{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
+.scenario-daily-shortcut span{font-size:12px;color:var(--muted);flex:1}
+.scenario-option-note{font-size:11px;color:var(--muted);margin-top:6px}
+@media(max-width:750px){.scenario-hotel-grid{grid-template-columns:repeat(2,1fr)}.scenario-summary{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.scenario-summary{grid-template-columns:1fr}.scenario-hotel-grid{grid-template-columns:1fr 1fr}}
 </style>
 
 
@@ -400,6 +423,7 @@
     </div>
     <p class="note" style="margin-top:10px">Nos dias com deslocamento entre cidades, o dia completo aparece ao filtrar qualquer cidade envolvida. Os valores não são duplicados no total de “Todas as cidades”. Nos bate-voltas, a hospedagem continua na base de Florença.</p>
   </div>
+  <div class="scenario-daily-shortcut card pad"><strong>💶 Quer comparar três padrões de gastos?</strong><span>Veja hospedagem, alimentação, transporte, passeios e taxas nos cenários econômico, intermediário e confortável.</span><button type="button" class="btn secondary" onclick="showTab('financeiro');document.getElementById('budgetScenarioLab').scrollIntoView({behavior:'smooth'})">Comparar cenários ↗</button></div>
   <div class="budget-kpis section" id="dailyBudgetKpis"></div>
   <div class="card pad section">
     <div class="head-row"><div><h3>Distribuição do total filtrado</h3><p class="sub">Participação prevista de cada categoria no período selecionado.</p></div><span class="tag" id="dailyBudgetCount"></span></div>
@@ -412,7 +436,19 @@
   </div>
 </section>
 
-<section id="financeiro" class="panel hidden"><div class="head-row"><div><h2>Orçamento × gastos reais</h2><p class="sub">Edite valores previstos e registre o que efetivamente pagou. Todos os valores em euros (€).</p></div><div class="toolbar"><button class="btn secondary" onclick="exportData()">Exportar dados (.json)</button><button class="btn ghost" onclick="document.getElementById('importFile').click()">Importar dados</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div><div class="flight-finance"><span>✈️ Gasto real separado: passagem da acompanhante, não incluída nas despesas locais em euros</span><strong>R$ 7.031,98</strong><span>Ida e volta · 1 pessoa · Economy Comfort Plus · paga e confirmada</span></div><div class="two"><div class="card pad"><h3>Planejamento por categoria</h3><p class="sub">Você pode atualizar as estimativas à medida que pesquisar valores reais. Alterar um total aqui redistribui essa categoria entre os dias na aba Previsão por dia.</p><div class="table-wrap"><table><thead><tr><th>Categoria</th><th class="num">Previsto (€)</th><th class="num">Gasto real (€)</th></tr></thead><tbody id="categoryRows"></tbody></table></div><p class="note">Para alterar um pagamento já registrado, clique em Editar na lista de pagamentos abaixo. O gasto real é calculado automaticamente; não substitui o previsto.</p></div><div class="card pad"><h3>Comparativo visual</h3><p class="sub">Verde: previsto · dourado: já gasto.</p><div class="bars" id="bars"></div></div></div><div class="card pad section"><h3>Adicionar ou editar um gasto</h3><p class="sub" style="margin-bottom:15px">Exemplos: reserva do hotel em Roma, passagem para Florença, ingressos do Vaticano. Registre quando pagar, mesmo antes da viagem.</p><form id="expenseForm" class="form-grid"><div class="field full"><label for="expenseName">Descrição</label><input id="expenseName" type="text" placeholder="Ex.: Hotel Milão (2 noites)" required></div><div class="field"><label for="expenseDate">Dia relacionado</label><select id="expenseDate"></select></div><div class="field"><label for="expenseCategory">Categoria</label><select id="expenseCategory"></select></div><div class="field"><label for="expenseAmount">Valor em €</label><input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div><button class="btn" id="expenseSubmit" type="submit">Adicionar gasto</button><button class="btn ghost hidden" id="cancelEdit" type="button" onclick="cancelExpenseEdit()">Cancelar edição</button></form><p class="note" style="margin-top:10px">Dica: associe a hospedagem ao dia do check-in ou distribua por noite, mas não registre o mesmo valor duas vezes. Se pagar em reais, converta para o valor efetivo em euros para manter a comparação.</p></div><div class="card pad section"><div class="head-row"><div><h3>Pagamentos registrados</h3><p class="sub">Salvos automaticamente neste navegador.</p></div><button class="btn danger" onclick="clearExpenses()">Limpar gastos</button></div><div id="expensesList" class="receipt-list"></div></div></section>
+<section id="financeiro" class="panel hidden"><div class="head-row"><div><h2>Orçamento × gastos reais</h2><p class="sub">Edite valores previstos e registre o que efetivamente pagou. Todos os valores em euros (€).</p></div><div class="toolbar"><button class="btn secondary" onclick="exportData()">Exportar dados (.json)</button><button class="btn ghost" onclick="document.getElementById('importFile').click()">Importar dados</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div><section class="card pad section" id="budgetScenarioLab">
+ <div class="head-row"><div><h3>💶 Cenários de gastos · 2 pessoas</h3><p class="sub">Compare opções econômica, intermediária e confortável para as 9 noites de hospedagem e 10 dias de viagem particular. Use as cotações reais dos seus Airbnbs para decidir.</p></div></div>
+ <div class="scenario-switch" role="group" aria-label="Selecionar padrão de gastos">
+  <button type="button" data-scenario="baixo" onclick="chooseBudgetScenario('baixo')">💚 Econômico</button>
+  <button type="button" data-scenario="medio" onclick="chooseBudgetScenario('medio')">⚖️ Intermediário</button>
+  <button type="button" data-scenario="alto" onclick="chooseBudgetScenario('alto')">✨ Confortável</button>
+ </div>
+ <div class="scenario-summary" id="scenarioSummary"></div>
+ <div class="table-wrap"><table class="scenario-table"><thead><tr><th>Categoria</th><th class="num">Econômico</th><th class="num">Intermediário</th><th class="num">Confortável</th></tr></thead><tbody id="scenarioRows"></tbody></table></div>
+ <div class="scenario-details" id="scenarioDetails"></div>
+ <div class="button-row"><button type="button" class="btn" onclick="applyBudgetScenario()">Aplicar cenário selecionado ao orçamento</button><button type="button" class="btn secondary" onclick="showTab('reservas')">Ver Airbnbs salvos ↗</button></div>
+ <div id="scenarioAppliedFeedback" role="status" aria-live="polite" class="note"></div><p class="note">Valores de referência, não tarifas verificadas para suas datas. Hospedagens são por <strong>apartamento/quarto por noite para 2</strong>, já as demais categorias são para os dois. Taxas de hospedagem podem variar por imóvel. A passagem internacional já paga (R$ 7.031,98) fica fora desses totais. Escolher um cenário apenas compara; somente “Aplicar” muda as estimativas do orçamento e da previsão diária.</p>
+ </section><div class="flight-finance"><span>✈️ Gasto real separado: passagem da acompanhante, não incluída nas despesas locais em euros</span><strong>R$ 7.031,98</strong><span>Ida e volta · 1 pessoa · Economy Comfort Plus · paga e confirmada</span></div><div class="two"><div class="card pad"><h3>Planejamento por categoria</h3><p class="sub">Você pode atualizar as estimativas à medida que pesquisar valores reais. Alterar um total aqui redistribui essa categoria entre os dias na aba Previsão por dia.</p><div class="table-wrap"><table><thead><tr><th>Categoria</th><th class="num">Previsto (€)</th><th class="num">Gasto real (€)</th></tr></thead><tbody id="categoryRows"></tbody></table></div><p class="note">Para alterar um pagamento já registrado, clique em Editar na lista de pagamentos abaixo. O gasto real é calculado automaticamente; não substitui o previsto.</p></div><div class="card pad"><h3>Comparativo visual</h3><p class="sub">Verde: previsto · dourado: já gasto.</p><div class="bars" id="bars"></div></div></div><div class="card pad section"><h3>Adicionar ou editar um gasto</h3><p class="sub" style="margin-bottom:15px">Exemplos: reserva do hotel em Roma, passagem para Florença, ingressos do Vaticano. Registre quando pagar, mesmo antes da viagem.</p><form id="expenseForm" class="form-grid"><div class="field full"><label for="expenseName">Descrição</label><input id="expenseName" type="text" placeholder="Ex.: Hotel Milão (2 noites)" required></div><div class="field"><label for="expenseDate">Dia relacionado</label><select id="expenseDate"></select></div><div class="field"><label for="expenseCategory">Categoria</label><select id="expenseCategory"></select></div><div class="field"><label for="expenseAmount">Valor em €</label><input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div><button class="btn" id="expenseSubmit" type="submit">Adicionar gasto</button><button class="btn ghost hidden" id="cancelEdit" type="button" onclick="cancelExpenseEdit()">Cancelar edição</button></form><p class="note" style="margin-top:10px">Dica: associe a hospedagem ao dia do check-in ou distribua por noite, mas não registre o mesmo valor duas vezes. Se pagar em reais, converta para o valor efetivo em euros para manter a comparação.</p></div><div class="card pad section"><div class="head-row"><div><h3>Pagamentos registrados</h3><p class="sub">Salvos automaticamente neste navegador.</p></div><button class="btn danger" onclick="clearExpenses()">Limpar gastos</button></div><div id="expensesList" class="receipt-list"></div></div></section>
 <footer class="footer">Planejamento estimativo · valores para duas pessoas · não inclui passagens aéreas internacionais, seguro-viagem ou compras pessoais expressivas. Os dados ficam apenas neste navegador. Exporte um arquivo de backup antes de trocar de aparelho ou limpar o navegador.</footer>
 </main>
 
@@ -574,7 +610,7 @@ function renderHotelCandidates(){
  el.innerHTML=rows.length?rows.map(x=>{
  const i=HOTEL_KEYS.indexOf(x.stay);if(i<0)return '';
  const current=x.start===state.lodgingPlan.bounds[i]&&x.end===state.lodgingPlan.bounds[i+1];
- return `<article class="hotel-option ${x.status==='selected'?'selected':''}"><div><h4>${esc(x.name)}</h4><p><strong>${HOTEL_CITIES[i]}</strong> · Cotação: ${hotelRange(x.start,x.end)} (${x.end-x.start} noites) · ${esc(x.area||'Bairro não informado')}</p><div class="hotel-badges"><span class="tag">${'★'.repeat(Math.max(0,Math.min(5,Number(x.score)||0)))||'Sem avaliação'}</span><span class="tag">${x.cancel==='flexivel'?'Cancelamento flexível':x.cancel==='nao'?'Não reembolsável':'Política a verificar'}</span>${x.status==='selected'?'<span class="pill">✓ Preferido</span>':''}</div>${x.notes?`<p>${esc(x.notes)}</p>`:''}${current?'':`<p class="hotel-warning">⚠ Datas alteradas. Preço era para ${hotelRange(x.start,x.end)}; confirme nova cotação antes de comparar.</p>`}<div class="hotel-option-actions"><a class="btn secondary" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Abrir hospedagem ↗</a><button class="btn secondary" type="button" onclick="chooseHotelCandidate('${x.id}')">${x.status==='selected'?'Desmarcar escolha':'⭐ Minha escolha'}</button><button class="btn ghost" type="button" onclick="applyHotelPrice('${x.id}')" ${current?'':'disabled title="Reconfirme as datas para atualizar o orçamento"'}>Usar no orçamento</button><button class="btn ghost" type="button" onclick="editHotelCandidate('${x.id}')">Editar preço/dados</button><button class="btn ghost" type="button" onclick="removeHotelCandidate('${x.id}')">Remover</button></div></div><div class="hotel-option-price"><strong>${brlFormatter.format(hotelCandidatePriceBRL(x))}</strong><small>≈ ${eur(hotelCandidatePriceBRL(x)/Number(state.exchangeRate||6.20))} · cotação atual</small><small>${brlFormatter.format(hotelCandidatePriceBRL(x)/Math.max(1,x.end-x.start))} / noite</small><small>Previsto: ${eur(hotelCost(i))} (${brlFormatter.format(hotelCost(i)*Number(state.exchangeRate||6.20))})</small><small class="hotel-diff">${hotelPriceDifference(x,i)}</small></div></article>`;
+ return `<article class="hotel-option ${x.status==='selected'?'selected':''}"><div><h4>${esc(x.name)}</h4><p><strong>${HOTEL_CITIES[i]}</strong> · Cotação: ${hotelRange(x.start,x.end)} (${x.end-x.start} noites) · ${esc(x.area||'Bairro não informado')}</p><div class="hotel-badges">${scenarioTag(categorizeHotelCandidate(x))}<span class="tag">${'★'.repeat(Math.max(0,Math.min(5,Number(x.score)||0)))||'Sem avaliação'}</span><span class="tag">${x.cancel==='flexivel'?'Cancelamento flexível':x.cancel==='nao'?'Não reembolsável':'Política a verificar'}</span>${x.status==='selected'?'<span class="pill">✓ Preferido</span>':''}</div><p class="scenario-option-note">Faixa calculada pelo valor total em R$ dividido pelas noites da cotação; a classificação é comparativa, não uma avaliação da qualidade do imóvel.</p>${x.notes?`<p>${esc(x.notes)}</p>`:''}${current?'':`<p class="hotel-warning">⚠ Datas alteradas. Preço era para ${hotelRange(x.start,x.end)}; confirme nova cotação antes de comparar.</p>`}<div class="hotel-option-actions"><a class="btn secondary" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Abrir hospedagem ↗</a><button class="btn secondary" type="button" onclick="chooseHotelCandidate('${x.id}')">${x.status==='selected'?'Desmarcar escolha':'⭐ Minha escolha'}</button><button class="btn ghost" type="button" onclick="applyHotelPrice('${x.id}')" ${current?'':'disabled title="Reconfirme as datas para atualizar o orçamento"'}>Usar no orçamento</button><button class="btn ghost" type="button" onclick="editHotelCandidate('${x.id}')">Editar preço/dados</button><button class="btn ghost" type="button" onclick="removeHotelCandidate('${x.id}')">Remover</button></div></div><div class="hotel-option-price"><strong>${brlFormatter.format(hotelCandidatePriceBRL(x))}</strong><small>≈ ${eur(hotelCandidatePriceBRL(x)/Number(state.exchangeRate||6.20))} · cotação atual</small><small>${brlFormatter.format(hotelCandidatePriceBRL(x)/Math.max(1,x.end-x.start))} / noite</small><small>Previsto: ${eur(hotelCost(i))} (${brlFormatter.format(hotelCost(i)*Number(state.exchangeRate||6.20))})</small><small class="hotel-diff">${hotelPriceDifference(x,i)}</small></div></article>`;
  }).join(''):'<div class="empty">Nenhuma hospedagem cadastrada nesta seleção. Pesquise uma opção, copie o link e salve no formulário acima.</div>';
 }
 
@@ -1195,7 +1231,7 @@ function setExchangeRate(rate){
  state.exchangeRate=v;
  document.getElementById('eurRate').value=v.toFixed(2);
  document.getElementById('exchangeRateStatus').textContent='Cotação personalizada: € 1 = '+brlFormatter.format(v)+' • salva no navegador e no backup';
- save();renderDailyBudget();renderHotelPlanner();renderFootball();scheduleEuroConversions();
+ save();renderBudgetScenarios();renderDailyBudget();renderHotelPlanner();renderFootball();scheduleEuroConversions();
 }
 function initEuroConversion(){
  const input=document.getElementById('eurRate');
@@ -1208,6 +1244,67 @@ function initEuroConversion(){
  scheduleEuroConversions();
 }
 
-function renderAll(){renderFlightChecklist();renderFootball();renderTransports();renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
+
+// Estimativas de referência para os dois viajantes, viagem particular 12-21/02.
+// Hospedagem por quarto/apartamento por noite. Não são preços de uma reserva específica.
+const SCENARIO_DATA={
+ baixo:{label:'Econômico',rates:[85,95,105,85],food:500,transport:380,tickets:160,tax:110,extra:160,
+  desc:'Airbnb simples e bem localizado, supermercados/padarias, trattorias econômicas, trem comprado antecipadamente, atrações pagas selecionadas.'},
+ medio:{label:'Intermediário',rates:[130,145,160,130],food:800,transport:510,tickets:260,tax:126,extra:250,
+  desc:'Apartamento confortável ou hotel bom, refeições em restaurantes sem luxo, trens de alta velocidade, principais ingressos e alguma folga.'},
+ alto:{label:'Confortável',rates:[185,210,240,185],food:1200,transport:720,tickets:460,tax:165,extra:400,
+  desc:'Hospedagens centrais e bem avaliadas, refeições mais completas, horários de trem flexíveis e mais atrações/experiências.'}
+};
+const SCENARIO_KEYS=['baixo','medio','alto'];
+const SCENARIO_CATS=['hotel','food','transport','tickets','tax','extra'];
+let scenarioViewed='medio';
+function budgetScenarioLodging(key){
+ const p=SCENARIO_DATA[key],b=state.lodgingPlan.bounds;
+ return p.rates.reduce((n,v,i)=>n+v*(b[i+1]-b[i]),0);
+}
+function budgetScenarioTotal(key){const p=SCENARIO_DATA[key];return budgetScenarioLodging(key)+p.food+p.transport+p.tickets+p.tax+p.extra;}
+function scenarioCategoryAmount(key,category){
+ return category==='hotel'?budgetScenarioLodging(key):SCENARIO_DATA[key][category];
+}
+function scenarioTag(kind){return '<span class="scenario-tier '+kind+'">'+({baixo:'Econômico',medio:'Intermediário',alto:'Confortável'}[kind]||'')+'</span>';}
+function chooseBudgetScenario(key){if(!SCENARIO_DATA[key])return;scenarioViewed=key;renderBudgetScenarios();}
+function renderBudgetScenarios(){
+ const root=document.getElementById('budgetScenarioLab');if(!root)return;
+ const p=SCENARIO_DATA[scenarioViewed],rate=Number(state.exchangeRate)||6.20;
+ root.querySelectorAll('[data-scenario]').forEach(btn=>{btn.classList.toggle('active',btn.dataset.scenario===scenarioViewed);btn.setAttribute('aria-pressed',String(btn.dataset.scenario===scenarioViewed));});
+ const nightly=budgetScenarioLodging(scenarioViewed);
+ const total=budgetScenarioTotal(scenarioViewed);
+ document.getElementById('scenarioSummary').innerHTML=[
+ ['Total sem voos',eur(total),brlFormatter.format(total*rate)],
+ ['Hospedagem · '+(state.lodgingPlan.bounds[4]-state.lodgingPlan.bounds[0])+' noites',eur(nightly),brlFormatter.format(nightly*rate)],
+ ['Média por dia · 10 dias',eur(total/10),brlFormatter.format(total/10*rate)]
+ ].map(([label,value,sub])=>'<div><span>'+label+'</span><strong>'+value+'</strong><span>'+sub+'</span></div>').join('');
+ document.getElementById('scenarioRows').innerHTML=SCENARIO_CATS.map(key=>{
+  const cat=CATS.find(c=>c[0]===key);return '<tr><td><strong>'+cat[1]+'</strong></td>'+SCENARIO_KEYS.map(t=>'<td class="num '+(t===scenarioViewed?'active-scenario':'')+'">'+eur(scenarioCategoryAmount(t,key))+'<div>'+scenarioTag(t)+'</div></td>').join('')+'</tr>';
+ }).join('')+'<tr class="total"><td>Total da viagem particular</td>'+SCENARIO_KEYS.map(t=>'<td class="num '+(t===scenarioViewed?'active-scenario':'')+'">'+eur(budgetScenarioTotal(t))+'</td>').join('')+'</tr>';
+ document.getElementById('scenarioDetails').innerHTML='<h4>Hospedagem por noite · '+scenarioTag(scenarioViewed)+'</h4><div class="scenario-hotel-grid">'+HOTEL_KEYS.map((key,i)=>'<div>'+esc(HOTEL_CITIES[i])+'<strong>'+eur(p.rates[i])+' / noite</strong><span>'+hotelNight(i)+' noite(s) · '+eur(p.rates[i]*hotelNight(i))+' no período</span></div>').join('')+'</div><p class="note">'+esc(p.desc)+'</p>';
+}
+function applyBudgetScenario(){
+ if(!SCENARIO_DATA[scenarioViewed])return;
+ if(!confirm('Aplicar o cenário '+SCENARIO_DATA[scenarioViewed].label+'? Isso substituirá as estimativas atuais, inclusive as taxas por noite dos hotéis, mas preservará as opções de Airbnb, gastos reais e reservas já cadastradas.'))return;
+ const p=SCENARIO_DATA[scenarioViewed];
+ state.lodgingPlan.rates=p.rates.slice();
+ syncLodgingBudget();
+ for(const cat of SCENARIO_CATS.filter(x=>x!=='hotel'))state.estimates[cat]=p[cat];
+ state.dailyOverrides=state.dailyOverrides||{};
+ for(const date of Object.keys(state.dailyOverrides))for(const cat of SCENARIO_CATS.filter(x=>x!=='hotel'))delete state.dailyOverrides[date][cat];
+ state.budgetScenario=scenarioViewed;save();renderAll();
+ const el=document.getElementById('scenarioAppliedFeedback');if(el)el.textContent='✓ Cenário '+p.label+' aplicado ao orçamento e à previsão por dia.';
+}
+function categorizeHotelCandidate(item){
+ const i=HOTEL_KEYS.indexOf(item.stay);if(i<0)return null;
+ const nights=Math.max(1,(Number(item.end)||0)-(Number(item.start)||0));
+ const nightly=hotelCandidatePriceBRL(item)/nights/(Number(state.exchangeRate)||6.20);
+ if(nightly<=SCENARIO_DATA.baixo.rates[i])return 'baixo';
+ if(nightly<=SCENARIO_DATA.medio.rates[i])return 'medio';
+ return 'alto';
+}
+
+function renderAll(){renderBudgetScenarios();renderFlightChecklist();renderFootball();renderTransports();renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
 let attractionDaySelect=document.getElementById('attractionDay');attractionDaySelect.innerHTML='<option value="all">Todos os dias</option>'+DAYS.map(d=>`<option value="${d.date}">${esc(d.short)} · ${esc(d.place)}</option>`).join('');let dateSelect=document.getElementById('expenseDate');dateSelect.innerHTML=DAYS.map(d=>`<option value="${d.date}">${d.short} · ${esc(d.place)}</option>`).join('');document.getElementById('expenseCategory').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('expenseName').value.trim();let amount=Number(document.getElementById('expenseAmount').value);if(!name||!(amount>0))return;if(editingExpenseId){let target=state.expenses.find(x=>x.id===editingExpenseId);if(target){Object.assign(target,{name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}}else{state.expenses.push({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}save();renderAll();cancelExpenseEdit();dateSelect.value='2027-02-12';document.getElementById('expenseName').focus()});document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.estimates||!Array.isArray(data.expenses))throw Error('Formato inválido');if(!confirm('Importar dados substituirá os valores e lançamentos atuais. Continuar?'))return;state={estimates:{...initial().estimates,...data.estimates},exchangeRate:(Number(data.exchangeRate)>0?Number(data.exchangeRate):6.20),tasks:data.tasks||{},expenses:data.expenses.filter(x=>x&&typeof x.name==='string'&&Number.isFinite(Number(x.amount))&&DAYS.some(d=>d.date===x.date)),attractions:data.attractions||{},attractionRatings:data.attractionRatings||{},dailyOverrides:data.dailyOverrides||{},lodgingPlan:data.lodgingPlan||null,hotelCandidates:Array.isArray(data.hotelCandidates)?data.hotelCandidates:[]};if(validHotelPlan(state.lodgingPlan))syncLodgingBudget();else state.lodgingPlan=hotelDefaultPlan();save();renderAll();alert('Dados importados com sucesso.')}catch(err){alert('Não foi possível importar: arquivo inválido.')}finally{e.target.value=''}});document.getElementById('hotelCandidateForm').addEventListener('submit',saveHotelCandidate);document.getElementById('hcPrice').addEventListener('input',renderHotelPriceCompare);document.getElementById('hcStay').addEventListener('change',renderHotelPriceCompare);if(state.estimates.hotel===1430 || state.estimates.hotel===1420){syncLodgingBudget();}renderAll();initEuroConversion();
 </script></body></html>
