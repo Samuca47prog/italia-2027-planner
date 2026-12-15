@@ -174,6 +174,16 @@
 @media(max-width:900px){.real-trip-layout{grid-template-columns:1fr}.real-trip-sidebar{max-height:none;overflow:visible;grid-template-columns:1fr 1fr}}
 @media(max-width:610px){.real-trip-map{height:430px}.real-trip-sidebar{grid-template-columns:1fr}.real-trip-toggle button{padding:8px 7px;font-size:11px}}
 
+
+.dual-currency{display:inline-flex;flex-direction:column;align-items:flex-end;gap:2px;vertical-align:top;max-width:100%}
+.dual-currency strong{font-weight:700;white-space:nowrap}
+.dual-currency small,.finance-input-brl,.hotel-rate-brl{display:block;font-size:11px;color:var(--muted);font-weight:400;white-space:normal}
+.scenario-hotel-grid .dual-currency{align-items:flex-start}
+.scenario-hotel-grid .dual-currency strong{font-size:15px}
+.scenario-table td.num{vertical-align:top}
+.finance-input-brl{text-align:right;margin-top:5px}
+.hotel-rate-brl{margin-top:5px}
+@media(max-width:650px){.scenario-table .dual-currency strong{font-size:12px}.scenario-table .dual-currency small{font-size:10px}}
 </style>
 
 
@@ -559,7 +569,7 @@ function renderHotelPlanner(){
  document.getElementById('hotelStays').innerHTML=HOTEL_KEYS.map((key,i)=>{
  const options=state.hotelCandidates.filter(x=>x.stay===key);
  const chosen=options.find(x=>x.status==='selected');const current=chosen&&chosen.start===b[i]&&chosen.end===b[i+1];
- return `<article class="card hotel-stay"><div class="hotel-stay-head"><div><span class="muted">ESTADIA ${i+1}</span><h3>${HOTEL_CITIES[i]}</h3></div><span class="pill">${hotelNight(i)} ${hotelNight(i)===1?'noite':'noites'}</span></div><div class="muted">Check-in ${String(b[i]).padStart(2,'0')}/02 • Check-out ${String(b[i+1]).padStart(2,'0')}/02</div><div class="muted">${HOTEL_AREA[i]}</div><div class="hotel-stay-bottom"><div><span class="muted">Custo estimado total</span><strong>${eur(costs[i])}</strong><small>${brlFormatter.format(costs[i]*rate)}</small></div><div class="hotel-rate"><label for="hotelRate${i}">€ / noite</label><input id="hotelRate${i}" type="number" min="0" step="1" value="${state.lodgingPlan.rates[i]}" onchange="setHotelRate(${i},this.value)"></div></div><div class="muted">${options.length} ${options.length===1?'opção salva':'opções salvas'}${chosen?' · escolha atual: '+esc(chosen.name)+(current?'':' (rever datas)'):''}</div><div class="button-row"><a class="btn secondary" href="${lodgingSearchUrl(i)}" target="_blank" rel="noopener noreferrer">Pesquisar hotéis ↗</a><button type="button" class="btn ghost" onclick="focusHotelForm(${i})">+ Adicionar opção</button></div></article>`;
+ return `<article class="card hotel-stay"><div class="hotel-stay-head"><div><span class="muted">ESTADIA ${i+1}</span><h3>${HOTEL_CITIES[i]}</h3></div><span class="pill">${hotelNight(i)} ${hotelNight(i)===1?'noite':'noites'}</span></div><div class="muted">Check-in ${String(b[i]).padStart(2,'0')}/02 • Check-out ${String(b[i+1]).padStart(2,'0')}/02</div><div class="muted">${HOTEL_AREA[i]}</div><div class="hotel-stay-bottom"><div><span class="muted">Custo estimado total</span><strong>${eur(costs[i])}</strong><small>${brlFormatter.format(costs[i]*rate)}</small></div><div class="hotel-rate"><label for="hotelRate${i}">€ / noite</label><input id="hotelRate${i}" type="number" min="0" step="1" value="${state.lodgingPlan.rates[i]}" onchange="setHotelRate(${i},this.value)"><small class="hotel-rate-brl">${brlFormatter.format(Number(state.lodgingPlan.rates[i])*rate)} / noite</small></div></div><div class="muted">${options.length} ${options.length===1?'opção salva':'opções salvas'}${chosen?' · escolha atual: '+esc(chosen.name)+(current?'':' (rever datas)'):''}</div><div class="button-row"><a class="btn secondary" href="${lodgingSearchUrl(i)}" target="_blank" rel="noopener noreferrer">Pesquisar hotéis ↗</a><button type="button" class="btn ghost" onclick="focusHotelForm(${i})">+ Adicionar opção</button></div></article>`;
  }).join('');
  const select=document.getElementById('hcStay'),filter=document.getElementById('hcFilter');
  const selected=select.value,selectedFilter=filter.value;
@@ -1292,7 +1302,7 @@ function renderDailyBudget(){
  document.getElementById('dailyBudgetRows').innerHTML=plans.length?plans.map(d=>`<tr><td class="day-label">${esc(d.short)}</td><td class="budget-city">${esc(d.place)}</td>${DAILY_CATEGORIES.map(([key])=>`<td class="num">${budgetCell(d.date,key,d[key])}</td>`).join('')}<td class="num">${budgetValue(d.total)}</td></tr>`).join('')+`<tr class="total"><td colspan="2"><strong>Total filtrado (${plans.length} ${plans.length===1?'dia':'dias'})</strong></td>${DAILY_CATEGORIES.map(([key])=>`<td class="num">${budgetValue(totals[key])}</td>`).join('')}<td class="num">${budgetValue(grand)}</td></tr>`:`<tr><td colspan="9"><div class="empty">Nenhum dia encontrado. Ajuste os filtros de cidade e data.</div></td></tr>`;
 }
 
-function renderFinance(){document.getElementById('categoryRows').innerHTML=CATS.map(c=>`<tr><td>${c[1]}<div>${scenarioTag(categorizeBudgetCategory(c[0]))}</div></td><td class="num"><input class="input-small" aria-label="Valor previsto para ${c[1]}" type="number" min="0" step="1" value="${state.estimates[c[0]]}" onchange="changeEstimate('${c[0]}',this.value)"></td><td class="num">${eur(spent(c[0]))}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td class="num">${eur(estimate())}</td><td class="num">${eur(spent())}</td></tr>`;let max=Math.max(...CATS.map(c=>Math.max(state.estimates[c[0]]||0,spent(c[0]))),1);document.getElementById('bars').innerHTML=CATS.map(c=>`<div class="line"><div class="bar-label"><span>${c[1]}</span><span>${eur(spent(c[0]))} / ${eur(state.estimates[c[0]])}</span></div><div class="bar-track"><div class="bar-est" style="width:${Math.min(100,(state.estimates[c[0]]||0)/max*100)}%"></div><div class="bar-act" style="width:${Math.min(100,spent(c[0])/max*100)}%"></div></div></div>`).join('');document.getElementById('expensesList').innerHTML=state.expenses.length?state.expenses.slice().reverse().map(e=>`<div class="receipt"><div class="muted">${esc(e.date.slice(8,10)+'/'+e.date.slice(5,7))}</div><div><strong>${esc(e.name)}</strong><div class="muted">${esc(CATS.find(c=>c[0]===e.category)?.[1]||e.category)}</div></div><strong>${eur(e.amount)}</strong><div class="receipt-actions"><button class="btn secondary" aria-label="Editar lançamento" onclick="editExpense('${e.id}')">Editar</button><button class="btn ghost delete" aria-label="Excluir lançamento" onclick="deleteExpense('${e.id}')">×</button></div></div>`).join(''):'<div class="empty">Nenhum gasto lançado ainda. Adicione um pagamento para começar a acompanhar os valores reais.</div>'}
+function renderFinance(){document.getElementById('categoryRows').innerHTML=CATS.map(c=>`<tr><td>${c[1]}<div>${scenarioTag(categorizeBudgetCategory(c[0]))}</div></td><td class="num"><input class="input-small" aria-label="Valor previsto para ${c[1]}" type="number" min="0" step="1" value="${state.estimates[c[0]]}" onchange="changeEstimate('${c[0]}',this.value)"><small class="finance-input-brl">${brlFormatter.format((Number(state.estimates[c[0]])||0)*Number(state.exchangeRate||6.20))}</small></td><td class="num">${eur(spent(c[0]))}</td></tr>`).join('')+`<tr class="total"><td>Total</td><td class="num">${eur(estimate())}</td><td class="num">${eur(spent())}</td></tr>`;let max=Math.max(...CATS.map(c=>Math.max(state.estimates[c[0]]||0,spent(c[0]))),1);document.getElementById('bars').innerHTML=CATS.map(c=>`<div class="line"><div class="bar-label"><span>${c[1]}</span><span>${eur(spent(c[0]))} / ${eur(state.estimates[c[0]])}</span></div><div class="bar-track"><div class="bar-est" style="width:${Math.min(100,(state.estimates[c[0]]||0)/max*100)}%"></div><div class="bar-act" style="width:${Math.min(100,spent(c[0])/max*100)}%"></div></div></div>`).join('');document.getElementById('expensesList').innerHTML=state.expenses.length?state.expenses.slice().reverse().map(e=>`<div class="receipt"><div class="muted">${esc(e.date.slice(8,10)+'/'+e.date.slice(5,7))}</div><div><strong>${esc(e.name)}</strong><div class="muted">${esc(CATS.find(c=>c[0]===e.category)?.[1]||e.category)}</div></div><strong>${eur(e.amount)}</strong><div class="receipt-actions"><button class="btn secondary" aria-label="Editar lançamento" onclick="editExpense('${e.id}')">Editar</button><button class="btn ghost delete" aria-label="Excluir lançamento" onclick="deleteExpense('${e.id}')">×</button></div></div>`).join(''):'<div class="empty">Nenhum gasto lançado ainda. Adicione um pagamento para começar a acompanhar os valores reais.</div>'}
 let editingExpenseId=null;
 function cancelExpenseEdit(){editingExpenseId=null;document.getElementById('expenseForm').reset();document.getElementById('expenseSubmit').textContent='Adicionar gasto';document.getElementById('cancelEdit').classList.add('hidden')}
 function editExpense(id){let e=state.expenses.find(x=>x.id===id);if(!e)return;editingExpenseId=id;showTab('financeiro');document.getElementById('expenseName').value=e.name;document.getElementById('expenseDate').value=e.date;document.getElementById('expenseCategory').value=e.category;document.getElementById('expenseAmount').value=e.amount;document.getElementById('expenseSubmit').textContent='Salvar alteração';document.getElementById('cancelEdit').classList.remove('hidden');document.getElementById('expenseForm').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('expenseName').focus()}
@@ -1326,7 +1336,7 @@ function decorateEuroAmounts(){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  const candidates=[];let node;
  while(node=walker.nextNode()){
-  if(!node.parentElement||node.parentElement.closest('script,style,textarea,option,.exchange-bar,.brl-conversion,.hotel-summary-card,.hotel-stay-bottom,.hotel-option-price'))continue;
+  if(!node.parentElement||node.parentElement.closest('script,style,textarea,option,.exchange-bar,.brl-conversion,.dual-currency,.budget-value,.global-scenario-choices,.tab-scenario-grid,.scenario-summary,.hotel-summary-card,.hotel-stay-bottom,.hotel-option-price'))continue;
   if(!/(?:€|EUR)/i.test(node.nodeValue)||!MONEY_PATTERN.test(node.nodeValue)){MONEY_PATTERN.lastIndex=0;continue;}
   MONEY_PATTERN.lastIndex=0;candidates.push(node);
  }
@@ -1356,7 +1366,7 @@ function setExchangeRate(rate){
  state.exchangeRate=v;
  document.getElementById('eurRate').value=v.toFixed(2);
  document.getElementById('exchangeRateStatus').textContent='Cotação personalizada: € 1 = '+brlFormatter.format(v)+' • salva no navegador e no backup';
- save();renderBudgetScenarios();renderGlobalScenarioPanels();renderDailyBudget();renderHotelPlanner();renderFootball();scheduleEuroConversions();
+ save();renderBudgetScenarios();renderGlobalScenarioPanels();renderDailyBudget();renderHotelPlanner();renderFootball();renderFinance();renderMetrics();renderOverview();renderDays();renderReservations();renderTransports();scheduleEuroConversions();
 }
 function initEuroConversion(){
  const input=document.getElementById('eurRate');
@@ -1392,7 +1402,12 @@ function scenarioCategoryAmount(key,category){
  return category==='hotel'?budgetScenarioLodging(key):SCENARIO_DATA[key][category];
 }
 function scenarioTag(kind){return '<span class="scenario-tier '+kind+'">'+({baixo:'Econômico',medio:'Intermediário',alto:'Confortável'}[kind]||'')+'</span>';}
-function chooseBudgetScenario(key){if(!SCENARIO_DATA[key])return;scenarioViewed=key;state.scenarioViewed=key;save();renderBudgetScenarios();renderGlobalScenarioPanels();}
+function chooseBudgetScenario(key){if(!SCENARIO_DATA[key])return;scenarioViewed=key;state.scenarioViewed=key;save();renderBudgetScenarios();renderGlobalScenarioPanels();scheduleEuroConversions();}
+// Exibição EUR + BRL; armazenamento permanece na moeda original.
+function eurWithBrl(amount,context=''){
+ const n=Number(amount)||0;
+ return '<span class="dual-currency"><strong>'+eur(n)+'</strong><small>'+brlFormatter.format(n*(Number(state.exchangeRate)||6.20))+(context?' '+esc(context):'')+'</small></span>';
+}
 function renderBudgetScenarios(){
  const root=document.getElementById('budgetScenarioLab');if(!root)return;
  const p=SCENARIO_DATA[scenarioViewed],rate=Number(state.exchangeRate)||6.20;
@@ -1405,9 +1420,9 @@ function renderBudgetScenarios(){
  ['Média por dia · 10 dias',eur(total/10),brlFormatter.format(total/10*rate)]
  ].map(([label,value,sub])=>'<div><span>'+label+'</span><strong>'+value+'</strong><span>'+sub+'</span></div>').join('');
  document.getElementById('scenarioRows').innerHTML=SCENARIO_CATS.map(key=>{
-  const cat=CATS.find(c=>c[0]===key);return '<tr><td><strong>'+cat[1]+'</strong></td>'+SCENARIO_KEYS.map(t=>'<td class="num '+(t===scenarioViewed?'active-scenario':'')+'">'+eur(scenarioCategoryAmount(t,key))+'<div>'+scenarioTag(t)+'</div></td>').join('')+'</tr>';
- }).join('')+'<tr class="total"><td>Total da viagem particular</td>'+SCENARIO_KEYS.map(t=>'<td class="num '+(t===scenarioViewed?'active-scenario':'')+'">'+eur(budgetScenarioTotal(t))+'</td>').join('')+'</tr>';
- document.getElementById('scenarioDetails').innerHTML='<h4>Hospedagem por noite · '+scenarioTag(scenarioViewed)+'</h4><div class="scenario-hotel-grid">'+HOTEL_KEYS.map((key,i)=>'<div>'+esc(HOTEL_CITIES[i])+'<strong>'+eur(p.rates[i])+' / noite</strong><span>'+hotelNight(i)+' noite(s) · '+eur(p.rates[i]*hotelNight(i))+' no período</span></div>').join('')+'</div><p class="note">'+esc(p.desc)+'</p>';
+  const cat=CATS.find(c=>c[0]===key);return '<tr><td><strong>'+cat[1]+'</strong></td>'+SCENARIO_KEYS.map(t=>'<td class="num '+(t===scenarioViewed?'active-scenario':'')+'">'+eurWithBrl(scenarioCategoryAmount(t,key))+'<div>'+scenarioTag(t)+'</div></td>').join('')+'</tr>';
+ }).join('')+'<tr class="total"><td>Total da viagem particular</td>'+SCENARIO_KEYS.map(t=>'<td class="num '+(t===scenarioViewed?'active-scenario':'')+'">'+eurWithBrl(budgetScenarioTotal(t))+'</td>').join('')+'</tr>';
+ document.getElementById('scenarioDetails').innerHTML='<h4>Hospedagem por noite · '+scenarioTag(scenarioViewed)+'</h4><div class="scenario-hotel-grid">'+HOTEL_KEYS.map((key,i)=>'<div>'+esc(HOTEL_CITIES[i])+'<strong>'+eurWithBrl(p.rates[i],'por noite')+'</strong><span>'+hotelNight(i)+' noite(s) · '+eurWithBrl(p.rates[i]*hotelNight(i),'no período')+'</span></div>').join('')+'</div><p class="note">'+esc(p.desc)+'</p>';
 }
 function applyBudgetScenario(){
  if(!SCENARIO_DATA[scenarioViewed])return;
