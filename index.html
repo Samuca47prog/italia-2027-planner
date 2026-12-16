@@ -704,7 +704,7 @@ async function restoreHotelsFromGitHub(){
  }catch(e){setGithubHotelStatus('Não foi possível ler o GitHub: '+e.message+'. Nenhum dado local foi alterado.');}
 }
 
-function saveHotelCandidate(event){
+async function saveHotelCandidate(event){
  event.preventDefault();
  const form=document.getElementById('hotelCandidateForm');
  const stay=document.getElementById('hcStay').value;
@@ -732,7 +732,26 @@ function saveHotelCandidate(event){
  }catch(e){console.error('Falha ao persistir hospedagem:',e);persisted=false;}
  cancelHotelEdit();
  try{renderAll();}catch(err){console.error('Erro ao atualizar a lista de hotéis:',err);renderHotelCandidates();}
- hotelFeedback(persisted?(wasEditing?'✓ Alterações salvas e verificadas neste navegador!':'✓ Hospedagem cadastrada e persistida neste navegador!'):'⚠ Hospedagem adicionada apenas nesta sessão. O navegador não confirmou o armazenamento. Exporte o backup JSON para não perder os dados.',persisted);
+ if(!persisted){
+  hotelFeedback('⚠ Hospedagem adicionada, mas não foi possível confirmar o salvamento local. Exporte o backup JSON.',false);
+  return;
+ }
+ if(!cloudClient||!cloudUser||!cloudReady){
+  hotelFeedback('⚠ Hospedagem salva somente neste navegador. Entre na conta e resolva qualquer pendência de sincronização para protegê-la na nuvem.',false);
+  return;
+ }
+ hotelFeedback('⏳ Hospedagem salva neste navegador. Enviando automaticamente ao Supabase...',true);
+ // Envio imediato, sem exigir o botão geral "Sincronizar agora".
+ cloudSaveRevision++;
+ clearTimeout(cloudTimer);
+ const result=await cloudWrite();
+ if(result===true){
+  hotelFeedback('✓ '+(wasEditing?'Alterações':'Hospedagem')+' salvas neste navegador e confirmadas no Supabase!',true);
+ }else if(result===null){
+  hotelFeedback('⏳ Hospedagem na fila de sincronização. Confira o indicador ☁️ no topo antes de fechar a página.',true);
+ }else{
+  hotelFeedback('⚠ Hospedagem salva neste navegador, mas o Supabase não confirmou a gravação. Verifique a conexão e use "Sincronizar agora" para tentar novamente.',false);
+ }
 }
 function editHotelCandidate(id){const x=state.hotelCandidates.find(x=>x.id===id);if(!x)return;editingHotelId=id;showTab('reservas');
  const fields={hcStay:x.stay,hcName:x.name,hcUrl:x.url,hcPrice:roundCents(hotelCandidatePriceBRL(x)).toFixed(2).replace('.',','),hcArea:x.area||'',hcCancel:x.cancel||'verificar',hcScore:String(x.score||0),hcNotes:x.notes||''};Object.entries(fields).forEach(([id,v])=>{document.getElementById(id).value=v;});
@@ -1731,22 +1750,28 @@ function cloudScheduleSave(){
 }
 async function cloudWrite(){
  if(!cloudReady||!cloudUser||!cloudClient)return;
- if(cloudInFlight){cloudPending=true;return;}
+ if(cloudInFlight){cloudPending=true;return null;}
  cloudInFlight=true;
  const userId=cloudUser.id,revision=cloudSaveRevision,payload=cloudSafePayload();
  try{
   const {error}=await cloudClient.from('trip_planner_state').upsert({user_id:userId,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
   if(error)throw error;
-  if(cloudUser?.id===userId)cloudSetStatus('Salvo na nuvem ✓ · '+new Date().toLocaleTimeString('pt-BR'),'Sincronizado');
+  if(cloudUser?.id===userId&&cloudSaveRevision===revision)cloudSetStatus('Salvo na nuvem ✓ · '+new Date().toLocaleTimeString('pt-BR'),'Sincronizado');
   cloudLastError='';
+  return true;
  }catch(e){
   cloudLastError=e.message||'Falha de conexão';
   cloudSetStatus('Não foi possível salvar na nuvem: '+cloudLastError+'. Cópia local mantida.','Erro');
+  return false;
  }finally{
   cloudInFlight=false;
   if(cloudPending||cloudSaveRevision>revision){cloudPending=false;if(cloudUser?.id===userId)cloudScheduleSave();}
  }
 }
+// Se uma gravação falhou por falta de rede, tente outra vez automaticamente ao reconectar.
+window.addEventListener('online',()=>{
+ if(cloudReady&&cloudUser&&cloudClient&&cloudLastError)cloudScheduleSave();
+});
 async function cloudSyncNow(){
  if(!cloudUser){cloudSetStatus('Entre na conta primeiro.','Local');return;}
  if(!cloudReady){cloudSetStatus('Escolha os dados que quer manter antes de sincronizar.','Escolher');return;}
