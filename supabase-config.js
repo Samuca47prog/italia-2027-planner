@@ -1,6 +1,7 @@
-// Configure estes dois valores públicos do Supabase: Project URL e Publishable key.
-// Nunca use service_role, secret key ou senha neste arquivo público.
+// Configuração pública do projeto Supabase (GitHub Pages).
+// Publishable key é destinada a aplicativos clientes e depende de RLS.
+// Nunca use service_role, sb_secret_* ou senhas neste arquivo.
 window.ITALIA_SUPABASE_CONFIG = {
-  url: "",
-  publishableKey: ""
+  url: "https://lsbzmihkpipqwawxdkkg.supabase.co",
+  publishableKey: "sb_publishable_cLXTSk_mzjUiayoHgxHnRQ_MP_wiic0"
 };
