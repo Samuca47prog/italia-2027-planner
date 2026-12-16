@@ -185,6 +185,17 @@
 .hotel-rate-brl{margin-top:5px}
 @media(max-width:650px){.scenario-table .dual-currency strong{font-size:12px}.scenario-table .dual-currency small{font-size:10px}}
 .github-backup{margin-top:20px;background:#f8fbf9}.github-backup h3{margin:0 0 8px}.github-backup-status{font-size:12px;color:var(--green);padding:9px 0}.github-backup .button-row{display:flex;gap:8px;flex-wrap:wrap}.github-backup .button-row .btn{white-space:normal;text-align:center}
+
+.cloud-panel{padding:14px 16px;background:#f4f8f5;border:1px solid #c8dacd;border-radius:12px;margin:14px 0}
+.cloud-header{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.cloud-header strong{font-size:14px}.cloud-header p{margin:4px 0;color:var(--muted);font-size:12px}
+.cloud-pill{font-size:11px;border-radius:8px;background:#daeade;color:#285f52;padding:5px 8px;white-space:nowrap}
+.cloud-auth form,.cloud-signed{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cloud-auth label{display:flex;flex-direction:column;font-size:12px;gap:4px;flex:1;min-width:180px}
+.cloud-auth input{border:1px solid #becfc4;border-radius:8px;padding:10px;font-size:14px;width:100%;background:white}
+.cloud-signed{align-items:center}.cloud-signed span{flex:1;min-width:150px;font-size:12px;color:var(--muted)}
+.cloud-decision{margin-top:14px;border-top:1px solid #cbd9ce;padding-top:13px}.cloud-decision p{font-size:12px;color:var(--muted)}
+.cloud-decision .button-row{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 
 
@@ -295,6 +306,32 @@
 <main class="shell">
 <nav class="nav" aria-label="Seções"><button class="tab active" data-tab="visao">Visão geral</button><button class="tab" data-tab="roteiro">Roteiro diário</button><button class="tab" data-tab="voos">✈️ Voos</button><button class="tab" data-tab="atracoes">📸 Guia de atrações</button><button class="tab" data-tab="mapa">🗺️ Mapa da viagem</button><button class="tab" data-tab="reservas">Hospedagens e reservas</button><button class="tab" data-tab="transportes">🚆 Transportes</button><button class="tab" data-tab="futebol">⚽ Futebol</button><button class="tab" data-tab="previsao">📊 Previsão por dia</button><button class="tab" data-tab="financeiro">Orçamento e gastos</button></nav>
 
+
+<section class="cloud-panel" aria-label="Sincronização na nuvem" id="cloudPanel">
+ <div class="cloud-header"><div><strong>☁️ Sincronização da viagem</strong><p id="cloudStatus">Armazenamento local ativo. Configuração do Supabase pendente.</p></div><span class="cloud-pill" id="cloudPill">Local</span></div>
+ <div class="cloud-auth" id="cloudAuth">
+  <form id="cloudAuthForm" onsubmit="handleCloudAuth(event)">
+   <label>E-mail <input type="email" id="cloudEmail" placeholder="seu-email@exemplo.com" autocomplete="email" required></label>
+   <label>Senha <input type="password" id="cloudPassword" minlength="6" autocomplete="current-password" required></label>
+   <button type="submit" class="btn" id="cloudLoginButton">Entrar</button>
+   <button type="button" class="btn secondary" onclick="handleCloudSignUp()">Criar conta</button>
+  </form>
+ </div>
+ <div class="cloud-signed hidden" id="cloudSigned">
+   <span id="cloudAccountName"></span>
+   <button type="button" class="btn secondary" onclick="cloudSyncNow()">Sincronizar agora</button>
+   <button type="button" class="btn ghost" onclick="cloudLogout()">Sair</button>
+ </div>
+ <div class="cloud-decision hidden" id="cloudDecision">
+  <strong id="cloudDecisionTitle">Escolha os dados a manter</strong><p id="cloudDecisionText"></p>
+  <div class="button-row">
+   <button class="btn" type="button" onclick="cloudResolve('merge')">Combinar hospedagens</button>
+   <button class="btn secondary" type="button" onclick="cloudResolve('remote')">Usar dados da nuvem</button>
+   <button class="btn secondary" type="button" onclick="cloudResolve('local')">Enviar dados deste navegador</button>
+  </div>
+  <p class="note">Nenhum conjunto de dados será descartado automaticamente. Antes de substituir, exporte um backup JSON pela aba Financeiro.</p>
+ </div>
+</section>
 <div class="global-scenarios" id="globalScenarios" aria-label="Comparar cenários de orçamento">
  <div class="global-scenario-title"><strong>💶 Comparação de custos da viagem</strong><span>Para 2 pessoas · viagem particular · 9 noites · sem passagens internacionais</span></div>
  <div class="global-scenario-choices" id="globalScenarioChoices"></div>
@@ -519,6 +556,8 @@
 </main>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
 <script id="embedded-trip-state" type="application/json">null</script>
 <script>
 const DAYS=[{"date":"2027-02-12","short":"Sex · 12/02","place":"Roma","highlight":"Transição do SKO e centro histórico","hotel":150,"food":65,"transport":10,"tickets":18,"activities":[["Manhã","Encerramento da etapa corporativa","Confirmar check-out do hotel da UiPath e deixar as malas na hospedagem particular."],["14h–18h","Centro histórico (se ainda não visitado no SKO)","Pantheon, Piazza Navona e Fontana di Trevi; adaptar conforme passeio de 11/02."],["Noite","Jantar em Roma","Passeio leve e descanso."]]},{"date":"2027-02-13","short":"Sáb · 13/02","place":"Vaticano / Roma","highlight":"Museus Vaticanos, Sistina e São Pedro","hotel":150,"food":80,"transport":8,"tickets":50,"activities":[["8h–12h30","Museus Vaticanos","Galerias e Capela Sistina; comprar ingresso com reserva de horário."],["13h30–17h","Basílica de São Pedro","Praça, basílica e cúpula opcional."],["19h","Jantar em Prati","Se não conseguirem visitar o Coliseu no SKO, reavaliar este dia."]]},{"date":"2027-02-14","short":"Dom · 14/02","place":"Roma → Florença","highlight":"Galleria Borghese e trem para Florença; San Valentino na Toscana","hotel":160,"food":110,"transport":90,"tickets":36,"activities":[["8h30–11h30","Galleria Borghese em Roma","Visitar a coleção com horário reservado; confirmar tempo de traslado e guardar malas no hotel após check-out."],["13h30–17h","Trem Roma → Florença","Ir de Roma Termini a Firenze Santa Maria Novella (cerca de 1h30); check-in no hotel perto da estação."],["19h–21h","Jantar de San Valentino em Florença","Passeio leve pelo centro histórico e jantar especial com reserva antecipada."]]},{"date":"2027-02-15","short":"Seg · 15/02","place":"Florença","highlight":"Dia inteiro em Florença: Duomo, praças e Ponte Vecchio","hotel":160,"food":85,"transport":8,"tickets":0,"activities":[["9h–12h","Piazza del Duomo e Catedral","Catedral de Santa Maria del Fiore (acesso ao interior conforme horários); observar Batistério e Campanário por fora."],["12h–16h","Piazza della Signoria e Ponte Vecchio","Almoço, visita externa ao Palazzo Vecchio, caminhada até o Arno e atravessar a Ponte Vecchio."],["16h–19h","Oltrarno e Piazzale Michelangelo","Explorar Santo Spirito e subir ao mirante se o clima permitir. Segunda-feira é fechamento habitual de vários museus."],["Noite","Jantar no centro de Florença","Aproveitar as quatro noites na Toscana sem novo deslocamento de trem."]]},{"date":"2027-02-16","short":"Ter · 16/02","place":"Bolonha (bate-volta)","highlight":"Piazza Maggiore e gastronomia bolonhesa","hotel":160,"food":95,"transport":75,"tickets":0,"activities":[["8h30–11h30","Florença → Bolonha","Trem de alta velocidade (cerca de 37 min); Piazza Maggiore e San Petronio."],["12h–17h","Quadrilatero e centro medieval","Almoço com tagliatelle al ragù, ruas com pórticos e Duas Torres vistas por fora."],["18h–21h","Retorno a Florença","Trem de volta e jantar leve. Malas ficam no hotel."]]},{"date":"2027-02-17","short":"Qua · 17/02","place":"Pisa (bate-volta)","highlight":"Torre, Catedral e centro de Pisa","hotel":160,"food":85,"transport":44,"tickets":54,"activities":[["8h–12h30","Florença → Pisa","Trem regional; Torre de Pisa, Catedral e Batistério na Piazza dei Miracoli."],["12h30–17h30","Centro de Pisa","Almoço, Piazza dei Cavalieri, Borgo Stretto e margens do Arno."],["Noite","Retorno a Florença","Última noite em Florença; malas continuam no hotel."]]},{"date":"2027-02-18","short":"Qui · 18/02","place":"Florença → Milão","highlight":"Última manhã na Toscana; Duomo e Galleria em Milão","hotel":170,"food":90,"transport":100,"tickets":54,"activities":[["9h–11h","Florença: manhã livre / Uffizi opcional","Se fizerem Uffizi, reservem cedo e considerem o tempo para recolher malas. Ingresso extra não incluído."],["12h–16h30","Trem Florença → Milão e Duomo","Alta velocidade para Milano Centrale, deixar malas no hotel e visitar Duomo/terraços."],["Fim da tarde e noite","Galleria Vittorio Emanuele II","Passeio pela galeria e jantar no centro de Milão."]]},{"date":"2027-02-19","short":"Sex · 19/02","place":"Milão","highlight":"Castello Sforzesco, Brera e Navigli","hotel":170,"food":95,"transport":12,"tickets":10,"activities":[["9h–12h","Castello Sforzesco e Parco Sempione","Passear nos pátios e visitar museus opcionais; deslocamento a pé ou metrô."],["13h–17h","Brera e arte milanesa","Bairro de Brera, cafés e Pinacoteca opcional. A Última Ceia é alternativa com reserva antecipada."],["18h–21h","Navigli","Aperitivo e jantar às margens dos canais."]]},{"date":"2027-02-20","short":"Sáb · 20/02","place":"Milão → Roma","highlight":"Retorno a Roma, última noite em hotel","hotel":150,"food":85,"transport":120,"tickets":0,"activities":[["Manhã","Último café em Milão","Check-out no hotel e possível passeio breve pelo centro, sem novos ingressos com hora marcada."],["12h–16h","Trem Milão → Roma","Trem direto de alta velocidade (aprox. 3–3h30); viajar com as malas e fazer check-in em Roma."],["Noite","Passeio e jantar em Roma","Jantar próximo ao hotel ou caminhada pelo centro. Dormir em Roma para não depender de trem intermunicipal no dia do voo."]]},{"date":"2027-02-21","short":"Dom · 21/02","place":"Roma → aeroporto FCO","highlight":"Último dia em Roma e voo às 21h50","hotel":0,"food":75,"transport":40,"tickets":0,"activities":[["Manhã","Check-out e malas guardadas","Guardar malas no hotel ou depósito e aproveitar Roma sem bagagem."],["Tarde","Passeio leve e refeições","Caminhar por Trastevere ou centro, sem visitas longas com horário fixo. Buscar as malas."],["17h30–18h30","Deslocamento até Fiumicino","Planejar chegada ao aeroporto por volta de 18h50, com margem para um voo internacional às 21h50."],["21h50","Voo Roma → Brasil","ITA AZ 674 + Azul AD 2622, 1 escala; chegada prevista a POA em 22/02 às 10h."]]}];
@@ -537,7 +576,11 @@ for(const c of CATS){if(Number(state.estimates?.[c[0]])===PREVIOUS_PLAN_ESTIMATE
 // Atualiza apenas valores-padrão antigos; preserva valores personalizados e pagamentos.
 const OLD_DEFAULT_ESTIMATES={hotel:1270,food:730,transport:382,tickets:222,tax:112,extra:250};
 for(const c of CATS){if(Number(state.estimates?.[c[0]])===OLD_DEFAULT_ESTIMATES[c[0]])state.estimates[c[0]]=c[2];}
-const save=()=>{try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){alert('Não foi possível salvar neste navegador. Use Exportar dados para guardar uma cópia.')}};
+const save=()=>{
+ try{localStorage.setItem(LS,JSON.stringify(state))}
+ catch(e){alert('Não foi possível salvar neste navegador. Exporte um backup JSON.')}
+ if(cloudReady&&cloudUser&&cloudClient)cloudScheduleSave();
+};
 
 // Confirmação de compra da acompanhante; não sobrescrever escolha existente.
 if(state.tasks['flight-companion']===undefined){state.tasks['flight-companion']=true;try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){}}
@@ -1569,8 +1612,197 @@ function renderGlobalScenarioPanels(){
  }
 }
 
+
+// Sincronização com Supabase Auth + tabela protegida por RLS.
+// Nunca publicar service_role ou segredo. A publishable key é própria de apps públicos.
+let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudInFlight=false,cloudPending=false;
+let cloudSnapshot=null,cloudLastError='',cloudLoadedUserId=null,cloudSaveRevision=0;
+function cloudSetStatus(message,kind='local'){
+ const p=document.getElementById('cloudStatus'),pill=document.getElementById('cloudPill');
+ if(p)p.textContent=message;if(pill)pill.textContent=kind;
+}
+function cloudMeaningful(data){
+ if(!data||typeof data!=='object')return false;
+ return Boolean((Array.isArray(data.hotelCandidates)&&data.hotelCandidates.length)||
+  (Array.isArray(data.expenses)&&data.expenses.length)||
+  (data.attractions&&Object.values(data.attractions).some(Boolean))||
+  (data.attractionRatings&&Object.keys(data.attractionRatings).length)||
+  (data.dailyOverrides&&Object.keys(data.dailyOverrides).some(k=>Object.keys(data.dailyOverrides[k]||{}).some(c=>c!=='hotel')))||
+  (data.tasks&&Object.entries(data.tasks).some(([k,v])=>v&&k!=='flight-companion'))||
+  (data.lodgingPlan&&JSON.stringify(data.lodgingPlan)!==JSON.stringify(hotelDefaultPlan()))||
+  (data.estimates&&Object.keys(data.estimates).some(k=>Number(data.estimates[k])!==Number(initial().estimates[k]))));
+}
+function cloudValidate(data){
+ return data&&typeof data==='object'&&!Array.isArray(data)&&Array.isArray(data.hotelCandidates)&&Array.isArray(data.expenses)&&
+ data.hotelCandidates.length<2000&&data.expenses.length<10000;
+}
+function cloudSafePayload(){return JSON.parse(JSON.stringify(state));}
+function cloudRenderAuth(){
+ const configured=Boolean(cloudClient);
+ document.getElementById('cloudAuth').classList.toggle('hidden',!configured||!!cloudUser);
+ document.getElementById('cloudSigned').classList.toggle('hidden',!cloudUser);
+ document.getElementById('cloudAccountName').textContent=cloudUser?.email||'';
+}
+function cloudDecisionShow(remote,reason){
+ cloudSnapshot=remote;
+ document.getElementById('cloudDecision').classList.remove('hidden');
+ document.getElementById('cloudDecisionTitle').textContent=reason;
+ document.getElementById('cloudDecisionText').textContent=
+  'Navegador: '+(state.hotelCandidates||[]).length+' hospedagem(ns) · Nuvem: '+(remote?.hotelCandidates||[]).length+
+  '. Escolha como combinar os dados para esta conta. A opção combinar preserva as hospedagens dos dois lados.';
+ cloudReady=false;
+ cloudSetStatus('Escolha os dados antes de ativar a sincronização. Nenhum registro foi apagado.','Escolher');
+}
+function cloudDecisionHide(){document.getElementById('cloudDecision').classList.add('hidden');cloudSnapshot=null;}
+function cloudLoadIntoState(data){
+ const clean={...initial(),...data,
+  estimates:{...initial().estimates,...(data.estimates||{})},
+  tasks:data.tasks||{},expenses:data.expenses||[],
+  attractions:data.attractions||{},attractionRatings:data.attractionRatings||{},
+  dailyOverrides:data.dailyOverrides||{},
+  hotelCandidates:Array.isArray(data.hotelCandidates)?data.hotelCandidates:[]};
+ if(!validHotelPlan(clean.lodgingPlan))clean.lodgingPlan=hotelDefaultPlan();
+ state=clean;
+ scenarioViewed=SCENARIO_DATA[state.scenarioViewed]?state.scenarioViewed:'medio';
+ localStorage.setItem(LS,JSON.stringify(state));
+ renderAll();
+}
+function cloudMergeStates(local,remote){
+ const result={...remote,hotelCandidates:[]};
+ const byId=new Map();
+ // Manter versões remotas de IDs já existentes; adicionar opções locais ainda não sincronizadas.
+ for(const item of remote.hotelCandidates||[])if(item&&item.id)byId.set(item.id,item);
+ for(const item of local.hotelCandidates||[])if(item&&item.id&&!byId.has(item.id))byId.set(item.id,item);
+ result.hotelCandidates=[...byId.values()];
+ // Não apagar despesas que existam apenas neste navegador.
+ const expenses=new Map();
+ for(const expense of remote.expenses||[])if(expense.id)expenses.set(expense.id,expense);
+ for(const expense of local.expenses||[])if(expense.id&&!expenses.has(expense.id))expenses.set(expense.id,expense);
+ result.expenses=[...expenses.values()];
+ result.tasks={...(remote.tasks||{}),...(local.tasks||{})};
+ result.attractions={...(remote.attractions||{}),...(local.attractions||{})};
+ result.attractionRatings={...(remote.attractionRatings||{}),...(local.attractionRatings||{})};
+ return result;
+}
+async function cloudResolve(choice){
+ if(!cloudClient||!cloudUser)return;
+ if(!['merge','remote','local'].includes(choice))return;
+ const remote=cloudSnapshot;
+ if(choice==='remote'&&remote){
+  if(!confirm('Usar os dados da nuvem neste navegador? Dados locais diferentes podem ser substituídos. Exporte backup JSON antes.'))return;
+  cloudLoadIntoState(remote);
+ }else if(choice==='merge'&&remote){
+  cloudLoadIntoState(cloudMergeStates(cloudSafePayload(),remote));
+ }else{
+  if(!confirm('Enviar os dados deste navegador para sua conta? A cópia da nuvem será substituída.'))return;
+ }
+ cloudDecisionHide();cloudReady=true;
+ if(choice==='remote'&&remote){cloudSetStatus('Dados da nuvem carregados. Novas alterações serão sincronizadas.','Conectado');return;}
+ await cloudWrite();
+}
+async function cloudLoadUser(user){
+ if(!cloudClient||!user)return;
+ cloudReady=false;cloudUser=user;cloudRenderAuth();
+ cloudSetStatus('Carregando seus dados privados da nuvem...','Conectando');
+ const {data,error}=await cloudClient.from('trip_planner_state').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
+ if(!cloudUser||cloudUser.id!==user.id)return;
+ if(error){cloudSetStatus('Falha ao consultar o Supabase: '+error.message+'. Seus dados locais estão preservados.','Erro');return;}
+ const remote=data?.payload;
+ if(remote&&!cloudValidate(remote)){cloudSetStatus('Os dados remotos não têm o formato esperado. Nada foi substituído.','Erro');return;}
+ const local=cloudSafePayload();
+ if(remote){
+  if(cloudMeaningful(local)&&JSON.stringify(local)!==JSON.stringify(remote)){
+   cloudDecisionShow(remote,'Há dados neste navegador e na nuvem');
+   return;
+  }
+  cloudLoadIntoState(remote);cloudReady=true;
+  cloudSetStatus('Dados da nuvem carregados. Alterações sincronizadas automaticamente.','Conectado');
+ }else if(cloudMeaningful(local)){
+  cloudDecisionShow(null,'Este navegador já tem dados, mas sua conta ainda está vazia');
+ }else{
+  cloudReady=true;cloudSetStatus('Conta conectada. Próximas alterações serão salvas na nuvem.','Conectado');
+ }
+}
+function cloudScheduleSave(){
+ cloudSaveRevision++;
+ clearTimeout(cloudTimer);
+ cloudSetStatus('Alterações locais salvas. Sincronizando com a nuvem...','Pendente');
+ cloudTimer=setTimeout(()=>cloudWrite(),1100);
+}
+async function cloudWrite(){
+ if(!cloudReady||!cloudUser||!cloudClient)return;
+ if(cloudInFlight){cloudPending=true;return;}
+ cloudInFlight=true;
+ const userId=cloudUser.id,revision=cloudSaveRevision,payload=cloudSafePayload();
+ try{
+  const {error}=await cloudClient.from('trip_planner_state').upsert({user_id:userId,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
+  if(error)throw error;
+  if(cloudUser?.id===userId)cloudSetStatus('Salvo na nuvem ✓ · '+new Date().toLocaleTimeString('pt-BR'),'Sincronizado');
+  cloudLastError='';
+ }catch(e){
+  cloudLastError=e.message||'Falha de conexão';
+  cloudSetStatus('Não foi possível salvar na nuvem: '+cloudLastError+'. Cópia local mantida.','Erro');
+ }finally{
+  cloudInFlight=false;
+  if(cloudPending||cloudSaveRevision>revision){cloudPending=false;if(cloudUser?.id===userId)cloudScheduleSave();}
+ }
+}
+async function cloudSyncNow(){
+ if(!cloudUser){cloudSetStatus('Entre na conta primeiro.','Local');return;}
+ if(!cloudReady){cloudSetStatus('Escolha os dados que quer manter antes de sincronizar.','Escolher');return;}
+ clearTimeout(cloudTimer);await cloudWrite();
+}
+async function handleCloudAuth(event){
+ event.preventDefault();
+ if(!cloudClient)return;
+ const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;
+ cloudSetStatus('Entrando na conta...','Conectando');
+ const {data,error}=await cloudClient.auth.signInWithPassword({email,password});
+ if(error){cloudSetStatus('Login não realizado: '+error.message,'Erro');return;}
+ if(data.user)await cloudLoadUser(data.user);
+ document.getElementById('cloudPassword').value='';
+}
+async function handleCloudSignUp(){
+ if(!cloudClient)return;
+ const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;
+ if(!email||password.length<6){cloudSetStatus('Informe e-mail e senha de pelo menos 6 caracteres.','Local');return;}
+ const {data,error}=await cloudClient.auth.signUp({email,password});
+ if(error){cloudSetStatus('Erro ao criar conta: '+error.message,'Erro');return;}
+ document.getElementById('cloudPassword').value='';
+ if(data.session&&data.user)await cloudLoadUser(data.user);
+ else cloudSetStatus('Conta criada. Confirme o e-mail para entrar e ativar a sincronização.','E-mail');
+}
+async function cloudLogout(){
+ clearTimeout(cloudTimer);
+ if(cloudReady&&cloudUser)await cloudWrite();
+ if(cloudClient)await cloudClient.auth.signOut();
+ cloudUser=null;cloudReady=false;cloudLoadedUserId=null;
+ cloudDecisionHide();cloudRenderAuth();
+ cloudSetStatus('Sessão encerrada. Seus dados continuam no navegador; entre para acessar na nuvem.','Local');
+}
+async function cloudInitialize(){
+ const config=window.ITALIA_SUPABASE_CONFIG||{};
+ if(!config.url||!config.publishableKey){
+  cloudRenderAuth();cloudSetStatus('Supabase ainda não configurado. Dados continuam locais; use Exportar JSON como backup.','Local');return;
+ }
+ if(!window.supabase?.createClient){
+  cloudRenderAuth();cloudSetStatus('Biblioteca de conexão indisponível; dados locais preservados.','Erro');return;
+ }
+ try{
+  cloudClient=window.supabase.createClient(config.url,config.publishableKey);
+  cloudRenderAuth();cloudSetStatus('Entre ou crie uma conta para sincronizar entre dispositivos.','Login');
+  cloudClient.auth.onAuthStateChange((event,session)=>{
+   if(event==='SIGNED_OUT'){cloudUser=null;cloudReady=false;cloudRenderAuth();}
+   // O primeiro carregamento é feito por getSession abaixo, evitando dupla consulta.
+  });
+  const {data,error}=await cloudClient.auth.getSession();
+  if(error)throw error;
+  if(data.session?.user)await cloudLoadUser(data.session.user);
+ }catch(e){cloudSetStatus('Não foi possível inicializar o Supabase: '+e.message,'Erro');}
+}
+
 function renderAll(){if(document.getElementById('mapa')&&!document.getElementById('mapa').classList.contains('hidden'))initTravelMap();renderBudgetScenarios();renderGlobalScenarioPanels();renderFlightChecklist();renderFootball();renderTransports();renderDailyBudget();renderMetrics();renderOverview();renderDays();renderReservations();renderFinance();renderAttractions();scheduleEuroConversions();const rateInput=document.getElementById('eurRate');if(rateInput){rateInput.value=Number(state.exchangeRate||6.20).toFixed(2);document.getElementById('exchangeRateStatus').textContent='Cotação configurada: € 1 = '+brlFormatter.format(Number(state.exchangeRate||6.20))+' • salva no navegador e no backup';}}
-let attractionDaySelect=document.getElementById('attractionDay');attractionDaySelect.innerHTML='<option value="all">Todos os dias</option>'+DAYS.map(d=>`<option value="${d.date}">${esc(d.short)} · ${esc(d.place)}</option>`).join('');let dateSelect=document.getElementById('expenseDate');dateSelect.innerHTML=DAYS.map(d=>`<option value="${d.date}">${d.short} · ${esc(d.place)}</option>`).join('');document.getElementById('expenseCategory').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('expenseName').value.trim();let amount=Number(document.getElementById('expenseAmount').value);if(!name||!(amount>0))return;if(editingExpenseId){let target=state.expenses.find(x=>x.id===editingExpenseId);if(target){Object.assign(target,{name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}}else{state.expenses.push({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}save();renderAll();cancelExpenseEdit();dateSelect.value='2027-02-12';document.getElementById('expenseName').focus()});document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.estimates||!Array.isArray(data.expenses))throw Error('Formato inválido');if(!confirm('Importar dados substituirá os valores e lançamentos atuais. Continuar?'))return;state={estimates:{...initial().estimates,...data.estimates},exchangeRate:(Number(data.exchangeRate)>0?Number(data.exchangeRate):6.20),tasks:data.tasks||{},expenses:data.expenses.filter(x=>x&&typeof x.name==='string'&&Number.isFinite(Number(x.amount))&&DAYS.some(d=>d.date===x.date)),attractions:data.attractions||{},attractionRatings:data.attractionRatings||{},dailyOverrides:data.dailyOverrides||{},lodgingPlan:data.lodgingPlan||null,hotelCandidates:Array.isArray(data.hotelCandidates)?data.hotelCandidates:[]};if(validHotelPlan(state.lodgingPlan))syncLodgingBudget();else state.lodgingPlan=hotelDefaultPlan();save();renderAll();alert('Dados importados com sucesso.')}catch(err){alert('Não foi possível importar: arquivo inválido.')}finally{e.target.value=''}});document.getElementById('hotelCandidateForm').addEventListener('submit',saveHotelCandidate);document.getElementById('hcPrice').addEventListener('input',renderHotelPriceCompare);document.getElementById('hcStay').addEventListener('change',renderHotelPriceCompare);if(state.estimates.hotel===1430 || state.estimates.hotel===1420){syncLodgingBudget();}renderAll();initEuroConversion();
+let attractionDaySelect=document.getElementById('attractionDay');attractionDaySelect.innerHTML='<option value="all">Todos os dias</option>'+DAYS.map(d=>`<option value="${d.date}">${esc(d.short)} · ${esc(d.place)}</option>`).join('');let dateSelect=document.getElementById('expenseDate');dateSelect.innerHTML=DAYS.map(d=>`<option value="${d.date}">${d.short} · ${esc(d.place)}</option>`).join('');document.getElementById('expenseCategory').innerHTML=CATS.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join('');document.getElementById('expenseForm').addEventListener('submit',e=>{e.preventDefault();let name=document.getElementById('expenseName').value.trim();let amount=Number(document.getElementById('expenseAmount').value);if(!name||!(amount>0))return;if(editingExpenseId){let target=state.expenses.find(x=>x.id===editingExpenseId);if(target){Object.assign(target,{name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}}else{state.expenses.push({id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),name,date:dateSelect.value,category:document.getElementById('expenseCategory').value,amount})}save();renderAll();cancelExpenseEdit();dateSelect.value='2027-02-12';document.getElementById('expenseName').focus()});document.getElementById('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!data.estimates||!Array.isArray(data.expenses))throw Error('Formato inválido');if(!confirm('Importar dados substituirá os valores e lançamentos atuais. Continuar?'))return;state={estimates:{...initial().estimates,...data.estimates},exchangeRate:(Number(data.exchangeRate)>0?Number(data.exchangeRate):6.20),tasks:data.tasks||{},expenses:data.expenses.filter(x=>x&&typeof x.name==='string'&&Number.isFinite(Number(x.amount))&&DAYS.some(d=>d.date===x.date)),attractions:data.attractions||{},attractionRatings:data.attractionRatings||{},dailyOverrides:data.dailyOverrides||{},lodgingPlan:data.lodgingPlan||null,hotelCandidates:Array.isArray(data.hotelCandidates)?data.hotelCandidates:[]};if(validHotelPlan(state.lodgingPlan))syncLodgingBudget();else state.lodgingPlan=hotelDefaultPlan();save();renderAll();alert('Dados importados com sucesso.')}catch(err){alert('Não foi possível importar: arquivo inválido.')}finally{e.target.value=''}});document.getElementById('hotelCandidateForm').addEventListener('submit',saveHotelCandidate);document.getElementById('hcPrice').addEventListener('input',renderHotelPriceCompare);document.getElementById('hcStay').addEventListener('change',renderHotelPriceCompare);if(state.estimates.hotel===1430 || state.estimates.hotel===1420){syncLodgingBudget();}renderAll();initEuroConversion();cloudInitialize();
 // Restaurar do GitHub apenas quando não houver hotéis locais, sem substituir registros existentes.
 if(!state.hotelCandidates.length)restoreHotelsFromGitHub();
 </script></body></html>
