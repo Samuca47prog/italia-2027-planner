@@ -382,7 +382,7 @@
  <div class="route-tabs" id="routeTabs" aria-label="Escolher roteiro"></div>
  <div class="route-tools"><button class="btn secondary" type="button" onclick="createRouteCopy()">+ Criar meu roteiro a partir deste</button><button class="btn secondary hidden" type="button" id="routeRenameBtn" onclick="renameRoute()">Renomear</button><button class="btn secondary hidden" type="button" id="routeDeleteBtn" onclick="deleteRoute()">Excluir roteiro próprio</button></div>
  <div id="routeIntro"></div>
- <div class="route-days" id="routeDays"></div>
+ <div class="route-days" id="routeDays"></div><div id="days" class="hidden" aria-hidden="true"></div>
  <div class="card pad route-editor" id="routeEditor"><h3 id="routeEditorTitle">Adicionar atração ou compromisso</h3>
   <form id="routeActivityForm" onsubmit="saveRouteActivity(event)">
    <div class="route-form-grid">
@@ -1693,6 +1693,7 @@ function cloudMeaningful(data){
   (data.attractions&&Object.values(data.attractions).some(Boolean))||
   (data.attractionRatings&&Object.keys(data.attractionRatings).length)||
   (data.dailyOverrides&&Object.keys(data.dailyOverrides).some(k=>Object.keys(data.dailyOverrides[k]||{}).some(c=>c!=='hotel')))||
+  (data.routePlans&&Object.keys(data.routePlans).some(k=>!['current','italia','paris'].includes(k)||((ROUTE_SEEDS[k])&&JSON.stringify(data.routePlans[k].items)!==JSON.stringify(ROUTE_SEEDS[k].items))))||
   (data.tasks&&Object.entries(data.tasks).some(([k,v])=>v&&k!=='flight-companion'))||
   (data.lodgingPlan&&JSON.stringify(data.lodgingPlan)!==JSON.stringify(hotelDefaultPlan()))||
   (data.estimates&&Object.keys(data.estimates).some(k=>Number(data.estimates[k])!==Number(initial().estimates[k]))));
@@ -1747,6 +1748,7 @@ function cloudMergeStates(local,remote){
  result.tasks={...(remote.tasks||{}),...(local.tasks||{})};
  result.attractions={...(remote.attractions||{}),...(local.attractions||{})};
  result.attractionRatings={...(remote.attractionRatings||{}),...(local.attractionRatings||{})};
+ result.routePlans={...(remote.routePlans||{}),...(local.routePlans||{})};
  return result;
 }
 async function cloudResolve(choice){
