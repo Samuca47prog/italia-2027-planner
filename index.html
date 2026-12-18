@@ -607,13 +607,31 @@
  <div class="grid metrics" id="fxSummary" aria-live="polite"></div>
  <div id="fxSplitBar" style="display:flex;height:12px;border-radius:8px;overflow:hidden;margin:16px 0 8px"></div>
  <div class="note" id="fxSplitLabel"></div></div>
+
+ <div class="card pad section" id="fxPurchaseSection">
+  <div class="head-row"><div><h3>Histórico de compras de euros</h3><p class="sub">Registre cada compra já realizada. O valor em reais deve incluir IOF, tarifas e demais custos.</p></div></div>
+  <div class="grid metrics" id="fxPurchaseMetrics" aria-live="polite"></div>
+  <div class="progress" style="margin-top:12px"><span id="fxPurchaseProgress" style="width:0%"></span></div>
+  <p class="note" id="fxPurchaseProgressText"></p>
+  <form id="fxPurchaseForm" class="hotel-candidate-form" onsubmit="fxSavePurchase(event)">
+   <div class="field"><label for="fxPurchaseDate">Data da compra</label><input id="fxPurchaseDate" type="date" required></div>
+   <div class="field"><label for="fxPurchaseType">Destino da moeda</label><select id="fxPurchaseType"><option value="wallet">Carteira digital</option><option value="cash">Espécie</option></select></div>
+   <div class="field"><label for="fxPurchaseProvider">Instituição (opcional)</label><input id="fxPurchaseProvider" maxlength="80" placeholder="Ex.: Wise, casa de câmbio"></div>
+   <div class="field"><label for="fxPurchaseEUR">Euros recebidos (€)</label><input id="fxPurchaseEUR" type="number" min="0.01" max="1000000" step="0.01" required oninput="fxPreviewPurchase()"></div>
+   <div class="field"><label for="fxPurchaseBRL">Total pago (R$)</label><input id="fxPurchaseBRL" type="number" min="0.01" max="10000000" step="0.01" required oninput="fxPreviewPurchase()"></div>
+   <div class="field"><label>Cotação efetiva</label><strong id="fxPurchasePreview" aria-live="polite">—</strong></div>
+   <div class="hotel-form-actions"><button type="submit" class="btn" id="fxPurchaseSubmit">+ Registrar compra</button><button type="button" class="btn ghost hidden" id="fxPurchaseCancel" onclick="fxClearPurchaseForm()">Cancelar edição</button></div>
+  </form>
+  <p class="note">As compras registradas entram automaticamente nos saldos de espécie ou carteira digital. Use os campos de saldo avulso somente para euros que não estejam neste histórico, evitando duplicidade. Comprar moeda não registra um gasto de viagem.</p>
+  <div class="table-wrap"><table><thead><tr><th>Data / instituição</th><th>Destino</th><th class="num">Euros</th><th class="num">Total pago</th><th class="num">Câmbio efetivo</th><th>Ações</th></tr></thead><tbody id="fxPurchaseRows"></tbody></table></div>
+ </div>
  <div class="card pad section"><h3>O que pagar em reais antes da viagem?</h3><p class="sub">Defina a parcela de cada categoria que será cobrada em BRL por um fornecedor. O restante entra na sua meta em euros. Os percentuais são estimativas editáveis, não reservas confirmadas.</p>
  <div class="table-wrap"><table><thead><tr><th>Categoria e sugestão</th><th class="num">Orçamento</th><th class="num">Em reais (%)</th><th class="num">Previsão em BRL</th><th class="num">Em euros</th></tr></thead><tbody id="fxRows"></tbody></table></div>
  <div class="two section"><div class="field"><label for="fxExtraBrl">Outros gastos antecipados em reais (R$)</label><input id="fxExtraBrl" type="number" min="0" step="10" onchange="fxSet('extraBrl',this.value)"><small class="note">Ex.: seguro viagem, eSIM e voos internos, se fora do orçamento.</small></div><div class="field"><label for="fxExtraEur">Outros gastos em euros (€)</label><input id="fxExtraEur" type="number" min="0" step="10" onchange="fxSet('extraEur',this.value)"><small class="note">Ex.: alimentação durante GSKO, futebol e taxas extras ainda não incluídas.</small></div></div>
  <p class="note">Uma compra online em site internacional pode ser cobrada em EUR mesmo com preço exibido em R$. Confira moeda da cobrança e custo final antes de pagar. Em lojas, restaurantes e caixas eletrônicos na Europa, prefira cobrança em EUR; não aceite conversão para BRL automaticamente.</p>
  </div>
  <div class="card pad section"><h3>Espécie e carteira digital</h3><p class="sub">Sugestão inicial: €250 em espécie para o casal, com o restante na carteira digital. A reserva para imprevistos já faz parte da previsão; não é adicionada duas vezes.</p>
- <div class="two"><div class="field"><label for="fxCash">Meta em dinheiro vivo (€)</label><input id="fxCash" type="number" min="0" step="10" onchange="fxSet('cashTarget',this.value)"></div><div class="field"><label for="fxVetCash">Custo efetivo por euro em espécie (R$)</label><input id="fxVetCash" type="number" min="0" step="0.01" placeholder="Usar cotação geral" onchange="fxSet('vetCash',this.value)"></div><div class="field"><label for="fxCashOwned">Euros em espécie já comprados (€)</label><input id="fxCashOwned" type="number" min="0" step="10" onchange="fxSet('cashOwned',this.value)"></div><div class="field"><label for="fxVetWallet">Custo efetivo por euro na carteira (R$)</label><input id="fxVetWallet" type="number" min="0" step="0.01" placeholder="Usar cotação geral" onchange="fxSet('vetWallet',this.value)"></div><div class="field"><label for="fxWalletOwned">Saldo em euros já disponível na carteira (€)</label><input id="fxWalletOwned" type="number" min="0" step="10" onchange="fxSet('walletOwned',this.value)"></div><div class="field"><label for="fxBrlPaid">Já pago em reais dentro deste plano (R$)</label><input id="fxBrlPaid" type="number" min="0" step="10" onchange="fxSet('brlPaid',this.value)"><small class="note">Não inclua as passagens internacionais. Não descontamos os lançamentos financeiros automaticamente, pois não identificam a moeda de pagamento.</small></div></div>
+ <div class="two"><div class="field"><label for="fxCash">Meta em dinheiro vivo (€)</label><input id="fxCash" type="number" min="0" step="10" onchange="fxSet('cashTarget',this.value)"></div><div class="field"><label for="fxVetCash">Custo efetivo por euro em espécie (R$)</label><input id="fxVetCash" type="number" min="0" step="0.01" placeholder="Usar cotação geral" onchange="fxSet('vetCash',this.value)"></div><div class="field"><label for="fxCashOwned">Saldo avulso em espécie (€)</label><input id="fxCashOwned" type="number" min="0" step="10" onchange="fxSet('cashOwned',this.value)"></div><div class="field"><label for="fxVetWallet">Custo efetivo por euro na carteira (R$)</label><input id="fxVetWallet" type="number" min="0" step="0.01" placeholder="Usar cotação geral" onchange="fxSet('vetWallet',this.value)"></div><div class="field"><label for="fxWalletOwned">Saldo avulso na carteira (€)</label><input id="fxWalletOwned" type="number" min="0" step="10" onchange="fxSet('walletOwned',this.value)"></div><div class="field"><label for="fxBrlPaid">Já pago em reais dentro deste plano (R$)</label><input id="fxBrlPaid" type="number" min="0" step="10" onchange="fxSet('brlPaid',this.value)"><small class="note">Não inclua as passagens internacionais. Não descontamos os lançamentos financeiros automaticamente, pois não identificam a moeda de pagamento.</small></div></div>
  <div class="grid metrics section" id="fxBalances" aria-live="polite"></div>
  <p class="note">Compare o <a href="https://www.bcb.gov.br/meubc/faqs/p/o-que-e-valor-efetivo-total-vet" target="_blank" rel="noopener">Valor Efetivo Total (VET)</a> de uma casa de câmbio e uma conta multimoeda, incluindo IOF e tarifas. Se não informar um VET, a conta utiliza a cotação geral do site, sem estimar tarifas adicionais. Leve também cartão físico e um cartão de backup.</p>
  <div class="button-row"><button class="btn secondary" type="button" onclick="fxReset()">Restaurar sugestões de câmbio</button><button class="btn secondary" type="button" onclick="showTab('financeiro')">Ajustar orçamento geral</button></div>
@@ -1779,6 +1797,7 @@ function cloudMergeStates(local,remote){
  result.attractionRatings={...(remote.attractionRatings||{}),...(local.attractionRatings||{})};
  result.routePlans={...(remote.routePlans||{}),...(local.routePlans||{})};
  result.currencyPlan=local.currencyPlan||remote.currencyPlan;
+ if(result.currencyPlan)result.currencyPlan={...result.currencyPlan,purchases:fxMergePurchases(local.currencyPlan?.purchases,remote.currencyPlan?.purchases)};
  return result;
 }
 async function cloudResolve(choice){
@@ -1999,27 +2018,93 @@ function deleteRoute(){
 }
 
 
-const FX_DEFAULTS={shares:{hotel:100,food:0,transport:60,tickets:70,tax:0,extra:0},cashTarget:250,extraBrl:0,extraEur:0,cashOwned:0,walletOwned:0,brlPaid:0,vetCash:0,vetWallet:0};
+const FX_DEFAULTS={purchases:[],shares:{hotel:100,food:0,transport:60,tickets:70,tax:0,extra:0},cashTarget:250,extraBrl:0,extraEur:0,cashOwned:0,walletOwned:0,brlPaid:0,vetCash:0,vetWallet:0};
 const FX_TIPS={hotel:'Reserve em BRL quando houver cobrança real nessa moeda; confira taxas locais.',food:'Restaurantes, cafés e mercados: pagar em EUR no destino.',transport:'Trens intermunicipais, voos internos e transfers podem ser pré-comprados; metrô e ônibus locais ficam em EUR.',tickets:'Museus, atrações e jogos: antecipar se houver venda em BRL; compare com a tarifa oficial em EUR.',tax:'Taxa turística pode ser cobrada à parte no check-in ou check-out.',extra:'Margem de segurança em euros; não trate como gasto obrigatório.'};
 const fxNum=(v)=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,n):0;};
 function fxPlan(){const p=state.currencyPlan||{};return {...FX_DEFAULTS,...p,shares:{...FX_DEFAULTS.shares,...(p.shares||{})}};}
+
+let fxEditingPurchase=null;
+function fxPurchases(p){
+ return Array.isArray(p.purchases)?p.purchases.filter(x=>x&&typeof x.id==='string'&&/^[a-zA-Z0-9-]+$/.test(x.id)&&!x.deleted&&['cash','wallet'].includes(x.type)&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&fxNum(x.euros)>0&&fxNum(x.brl)>0):[];
+}
+function fxPurchaseTotals(p){
+ return fxPurchases(p).reduce((a,x)=>{const amount=fxNum(x.euros);a[x.type]+=amount;a.euros+=amount;a.brl+=fxNum(x.brl);return a;},{cash:0,wallet:0,euros:0,brl:0});
+}
+function fxMergePurchases(local,remote){
+ const merged=new Map();
+ for(const x of [...(Array.isArray(remote)?remote:[]),...(Array.isArray(local)?local:[])]){
+  if(!x||typeof x.id!=='string')continue;
+  if(!merged.has(x.id)||String(x.updatedAt||'')>=String(merged.get(x.id).updatedAt||''))merged.set(x.id,x);
+ }
+ return [...merged.values()];
+}
+function fxDateToday(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+function fxPreviewPurchase(){
+ const euros=fxNum(document.getElementById('fxPurchaseEUR').value),brl=fxNum(document.getElementById('fxPurchaseBRL').value);
+ document.getElementById('fxPurchasePreview').textContent=euros&&brl?brlFormatter.format(brl/euros)+' / €':'—';
+}
+function fxClearPurchaseForm(){
+ fxEditingPurchase=null;
+ document.getElementById('fxPurchaseForm').reset();
+ document.getElementById('fxPurchaseDate').value=fxDateToday();
+ document.getElementById('fxPurchaseSubmit').textContent='+ Registrar compra';
+ document.getElementById('fxPurchaseCancel').classList.add('hidden');
+ fxPreviewPurchase();
+}
+function fxSavePurchase(event){
+ event.preventDefault();
+ const p=fxPlan(),date=document.getElementById('fxPurchaseDate').value,type=document.getElementById('fxPurchaseType').value,provider=document.getElementById('fxPurchaseProvider').value.trim().slice(0,80);
+ const euros=Math.round(fxNum(document.getElementById('fxPurchaseEUR').value)*100)/100,brl=Math.round(fxNum(document.getElementById('fxPurchaseBRL').value)*100)/100;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>fxDateToday()||!['cash','wallet'].includes(type)||!euros||!brl||euros>1000000||brl>10000000){alert('Informe uma data de compra válida e valores positivos.');return;}
+ const id=fxEditingPurchase||('fx-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10));
+ p.purchases=Array.isArray(p.purchases)?p.purchases.filter(x=>x&&x.id!==id):[];
+ p.purchases.push({id,date,type,provider,euros,brl,updatedAt:new Date().toISOString()});
+ state.currencyPlan=p;save();fxClearPurchaseForm();renderCurrencyPlan();
+}
+function fxEditPurchase(id){
+ const x=fxPurchases(fxPlan()).find(x=>x.id===id);if(!x)return;
+ fxEditingPurchase=id;
+ for(const [key,value] of Object.entries({fxPurchaseDate:x.date,fxPurchaseType:x.type,fxPurchaseProvider:x.provider||'',fxPurchaseEUR:x.euros,fxPurchaseBRL:x.brl}))document.getElementById(key).value=value;
+ document.getElementById('fxPurchaseSubmit').textContent='Salvar edição';document.getElementById('fxPurchaseCancel').classList.remove('hidden');fxPreviewPurchase();
+ document.getElementById('fxPurchaseForm').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function fxDeletePurchase(id){
+ if(!confirm('Excluir esta compra do histórico? A meta será recalculada.'))return;
+ const p=fxPlan();p.purchases=(Array.isArray(p.purchases)?p.purchases:[]).map(x=>x&&x.id===id?{id,deleted:true,updatedAt:new Date().toISOString()}:x);
+ state.currencyPlan=p;save();if(fxEditingPurchase===id)fxClearPurchaseForm();renderCurrencyPlan();
+}
+function fxRenderPurchases(p,v,metric){
+ const totals=fxPurchaseTotals(p),owned=totals.euros+fxNum(p.cashOwned)+fxNum(p.walletOwned);
+ document.getElementById('fxPurchaseMetrics').innerHTML=metric('Total de euros comprados',eur(totals.euros),'Somente compras registradas')+metric('Total pago em câmbio',brlFormatter.format(totals.brl),'Inclui taxas informadas')+metric('Cotação média efetiva',totals.euros?brlFormatter.format(totals.brl/totals.euros):'—','Total em reais ÷ euros recebidos')+metric('Falta comprar',eur(v.cashLeft+v.walletLeft),'Considerando histórico e saldos avulsos');
+ const covered=v.target?Math.min(100,Math.round(100*(v.target-v.cashLeft-v.walletLeft)/v.target)):100;
+ document.getElementById('fxPurchaseProgress').style.width=covered+'%';
+ document.getElementById('fxPurchaseProgressText').textContent=covered+'% da meta coberta, considerando a divisão entre espécie e carteira · Total disponível: '+eur(owned)+' de '+eur(v.target);
+ const list=fxPurchases(p).slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
+ document.getElementById('fxPurchaseRows').innerHTML=list.length?list.map(x=>'<tr><td><strong>'+esc(x.date.split('-').reverse().join('/'))+'</strong><div class="note">'+esc(x.provider||'Sem instituição informada')+'</div></td><td>'+(x.type==='cash'?'Espécie':'Carteira digital')+'</td><td class="num">'+eur(fxNum(x.euros))+'</td><td class="num">'+brlFormatter.format(fxNum(x.brl))+'</td><td class="num">'+brlFormatter.format(fxNum(x.brl)/fxNum(x.euros))+' / €</td><td><div class="button-row"><button class="btn secondary" type="button" data-fx-edit="'+esc(x.id)+'">Editar</button><button class="btn ghost" type="button" data-fx-delete="'+esc(x.id)+'">Excluir</button></div></td></tr>').join(''):'<tr><td colspan="6" class="muted">Nenhuma compra registrada ainda.</td></tr>';
+ document.querySelectorAll('[data-fx-edit]').forEach(b=>b.onclick=()=>fxEditPurchase(b.dataset.fxEdit));
+ document.querySelectorAll('[data-fx-delete]').forEach(b=>b.onclick=()=>fxDeletePurchase(b.dataset.fxDelete));
+ if(!document.getElementById('fxPurchaseDate').value)document.getElementById('fxPurchaseDate').value=fxDateToday();
+}
+
 function fxCalculate(estimates,p,rate){
  const rows=CATS.map(([id,name])=>{const amount=fxNum(estimates[id]);const share=Math.min(100,fxNum(p.shares[id]));return {id,name,amount,share,brl:amount*share/100*rate,eur:amount*(1-share/100)};});
  const brl=rows.reduce((s,r)=>s+r.brl,0)+fxNum(p.extraBrl);
  const target=rows.reduce((s,r)=>s+r.eur,0)+fxNum(p.extraEur);
  const cash=Math.min(target,fxNum(p.cashTarget)),wallet=Math.max(0,target-cash);
- const cashLeft=Math.max(0,cash-fxNum(p.cashOwned)),walletLeft=Math.max(0,wallet-fxNum(p.walletOwned));
+ const totals=fxPurchaseTotals(p);
+ const cashLeft=Math.max(0,cash-fxNum(p.cashOwned)-totals.cash),walletLeft=Math.max(0,wallet-fxNum(p.walletOwned)-totals.wallet);
  const cashVet=fxNum(p.vetCash)||rate,walletVet=fxNum(p.vetWallet)||rate;
  return {rows,brl,target,cash,wallet,cashLeft,walletLeft,cashVet,walletVet,brlLeft:Math.max(0,brl-fxNum(p.brlPaid)),missing:cashLeft*cashVet+walletLeft*walletVet};
 }
-function fxSet(key,value){if(!Object.prototype.hasOwnProperty.call(FX_DEFAULTS,key)||key==='shares')return;state.currencyPlan=fxPlan();state.currencyPlan[key]=fxNum(value);save();renderCurrencyPlan();}
+function fxSet(key,value){if(!Object.prototype.hasOwnProperty.call(FX_DEFAULTS,key)||['shares','purchases'].includes(key))return;state.currencyPlan=fxPlan();state.currencyPlan[key]=fxNum(value);save();renderCurrencyPlan();}
 function fxShare(id,value){if(!CATS.some(c=>c[0]===id))return;state.currencyPlan=fxPlan();state.currencyPlan.shares[id]=Math.min(100,fxNum(value));save();renderCurrencyPlan();}
 function fxReset(){if(!confirm('Restaurar apenas as configurações da aba de câmbio? Os saldos já informados serão mantidos.'))return;const p=fxPlan();state.currencyPlan={...p,shares:{...FX_DEFAULTS.shares},cashTarget:250,vetCash:0,vetWallet:0};save();renderCurrencyPlan();}
 function renderCurrencyPlan(){
  const el=document.getElementById('fxSummary');if(!el)return;
  const p=fxPlan(),rate=fxNum(state.exchangeRate)||6.20,v=fxCalculate(state.estimates,p,rate);
  const metric=(label,value,desc)=>'<div class="card metric"><div class="label">'+label+'</div><div class="value">'+value+'</div><div class="tiny">'+desc+'</div></div>';
- el.innerHTML=metric('Pagar em reais',brlFormatter.format(v.brl),'Estimativa de compras antecipadas')+metric('Meta total em euros',eur(v.target),'Para o casal, além das compras em BRL')+metric('Euros a comprar',eur(v.cashLeft+v.walletLeft),'Descontando os saldos informados')+metric('Reais ainda necessários',brlFormatter.format(v.brlLeft+v.missing),'Compras em reais restantes + aquisição de moeda');
+ el.innerHTML=metric('Pagar em reais',brlFormatter.format(v.brl),'Estimativa de compras antecipadas')+metric('Meta total em euros',eur(v.target),'Para o casal, além das compras em BRL')+metric('Euros a comprar',eur(v.cashLeft+v.walletLeft),'Descontando compras e saldos avulsos')+metric('Reais ainda necessários',brlFormatter.format(v.brlLeft+v.missing),'Compras em reais restantes + aquisição de moeda');
+ fxRenderPurchases(p,v,metric);
  const total=v.brl+v.target*rate,split=total?v.brl/total*100:0;
  document.getElementById('fxSplitBar').innerHTML='<div style="background:#417e9b;width:'+split+'%"></div><div style="background:#41866a;flex:1"></div>';
  document.getElementById('fxSplitLabel').textContent='Azul: despesas em BRL ('+Math.round(split)+'%) · Verde: despesas em EUR ('+Math.round(100-split)+'%) na cotação de planejamento.';
