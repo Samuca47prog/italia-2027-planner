@@ -340,6 +340,26 @@
 @media(max-width:900px){.hotel-summary-grid{grid-template-columns:repeat(2,1fr)}.hotel-candidate-form{grid-template-columns:repeat(2,minmax(0,1fr))}.hotel-form-actions{grid-column:1/-1}}
 @media(max-width:660px){.hotel-stay-grid,.hotel-moves{grid-template-columns:1fr}.hotel-candidate-form{grid-template-columns:1fr}.hotel-notes{grid-column:auto}.hotel-option{grid-template-columns:1fr}.hotel-option-price{text-align:left}.hotel-segment{padding:10px 2px}.hotel-segment strong{font-size:10px}.hotel-segment span,.hotel-segment small{font-size:9px}}
 
+.hotel-choices{margin-top:18px}
+.hotel-choice-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+.hotel-choice-metric{border:1px solid var(--line);background:#fafcfb;padding:13px 14px;border-radius:10px;min-width:0}
+.hotel-choice-metric span,.hotel-choice-metric small{display:block;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.hotel-choice-metric strong{display:block;font-size:clamp(17px,2vw,23px);line-height:1.25;margin:5px 0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.hotel-choice-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+.hotel-choice-table{width:100%;min-width:765px;border-collapse:collapse;font-size:13px}
+.hotel-choice-table th{font-size:11px;color:var(--muted);text-align:right;background:#f6f8f6;padding:12px 11px;white-space:normal}
+.hotel-choice-table td{padding:13px 11px;border-top:1px solid var(--line);text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}
+.hotel-choice-table th:first-child,.hotel-choice-table td:first-child{text-align:left;width:29%}
+.hotel-choice-table td strong,.hotel-choice-table td small{display:block}
+.hotel-choice-table td small{color:var(--muted);font-size:11px;margin-top:4px}
+.hotel-choice-table td a{font-weight:650;overflow-wrap:anywhere}
+.hotel-choice-table .hotel-choice-total td{background:#eff5f1;font-weight:700}
+.hotel-choice-good{color:#256b4c!important}.hotel-choice-over{color:#a23f41!important}
+.hotel-choice-details{margin-top:12px;padding:13px 15px;border-radius:10px;background:#f6f8f6}
+.hotel-choice-details p{margin:4px 0;font-size:12px;color:var(--muted)}
+.hotel-choice-details strong{color:var(--ink)}
+@media(max-width:850px){.hotel-choice-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.hotel-choice-summary{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header class="hero"><div class="hero-inner"><div class="kicker">Nosso planejamento de viagem</div><h1>Itália, fevereiro de 2027</h1><p>Roma, Nápoles, Florença, Pisa, Bolonha, Milão e Verona. GSKO UiPath de 8 a 12/02; viagem particular de 12 a 21/02, com Florença a partir de 15/02. Ida por Roma em 08/02; volta por Roma em 21/02, chegando a POA em 22/02.</p><div class="hero-chips"><span>📅 12–21 de fevereiro</span><span>🛏️ 9 noites</span><span>👥 2 viajantes</span><span>🚆 Trem entre cidades</span><span>✈️ Ida e volta por Roma</span></div></div></header>
@@ -501,6 +521,13 @@
     <p class="note">As barras modificam um <strong>cenário de hospedagens</strong> e a previsão financeira de hotel. O roteiro de passeios e deslocamentos permanece como referência original: se mudar a cidade de uma noite, confira e reorganize os trens e passeios antes de reservar. O dia 21/02 e o voo não mudam.</p>
   </div>
   <div class="hotel-stay-grid" id="hotelStays"></div>
+  <section class="card pad section hotel-choices" id="hotelChoices" aria-labelledby="hotelChoicesTitle">
+    <div class="head-row"><div><h3 id="hotelChoicesTitle">Minhas escolhas e impacto no orçamento</h3><p class="sub">Acompanhe uma hospedagem por estadia, compare com o cenário intermediário e simule o total da viagem sem alterar o orçamento salvo.</p></div><span class="pill" id="hotelChoicesCount">0 de 4</span></div>
+    <div id="hotelChoicesSummary" class="hotel-choice-summary"></div>
+    <div class="hotel-choice-scroll" tabindex="0" aria-label="Tabela de comparação das hospedagens escolhidas"><table class="hotel-choice-table"><thead><tr><th>Estadia / minha escolha</th><th>Orçamento intermediário</th><th>Preço escolhido</th><th>Impacto vs. intermediário</th><th>Impacto vs. previsão atual</th></tr></thead><tbody id="hotelChoicesRows"></tbody></table></div>
+    <div id="hotelChoicesDetails" class="hotel-choice-details"></div>
+    <p class="note">Marque ou desmarque “Minha escolha” na lista abaixo. As curtidas não entram nesta simulação. Nenhuma escolha implica pagamento, reserva ou alteração automática do orçamento. Use “Usar no orçamento” na opção se quiser atualizar a previsão salva.</p>
+  </section>
   <div class="card pad section">
     <div class="head-row"><div><h3>Minha lista de hotéis candidatos</h3><p class="sub">Salve links encontrados no Google Hotels, Booking ou no site do hotel, compare preços em reais com a previsão em euros e marque seus favoritos.</p></div><span class="pill" id="hotelCandidateCount">0 opções cadastradas</span></div>
     <form id="hotelCandidateForm" class="hotel-candidate-form" novalidate>
@@ -765,6 +792,50 @@ function moveHotelNight(i,delta){setHotelBoundary(i,state.lodgingPlan.bounds[i]+
 function setHotelRate(i,value){const n=Number(value);if(!Number.isFinite(n)||n<0||n>10000){alert('Informe um valor válido por noite em euros.');renderReservations();return;}state.lodgingPlan.rates[i]=roundCents(n);syncLodgingBudget();save();renderAll();}
 function resetLodgingPlan(){if(!confirm('Restaurar as 9 noites para Roma 3 / Florença 3 / Milão 2 / Roma 1 e os valores-base? Seus hotéis candidatos serão mantidos.'))return;state.lodgingPlan=hotelDefaultPlan();syncLodgingBudget();save();renderAll();}
 const lodgingSearchUrl=(i)=>'https://www.google.com/search?q='+encodeURIComponent(`hotéis ${HOTEL_LABELS[i]} Itália check-in ${hotelDate(state.lodgingPlan.bounds[i])} check-out ${hotelDate(state.lodgingPlan.bounds[i+1])} 2 pessoas`);
+// Projeção de escolhas: só preços para as datas atuais entram no cálculo.
+function hotelChoiceProjection(){
+ const fx=Number(state.exchangeRate||6.20),b=state.lodgingPlan.bounds,all=allHotelCandidates();
+ const rows=HOTEL_KEYS.map((key,i)=>{
+  const choices=all.filter(x=>x.stay===key&&x.status==='selected');
+  const choice=choices.length===1?choices[0]:null,ref=roundCents(SCENARIO_DATA.medio.rates[i]*hotelNight(i)*fx),current=roundCents(hotelCost(i)*fx);
+  const valid=!!choice&&choice.start===b[i]&&choice.end===b[i+1]&&choice.price!=null&&choice.price!==''&&Number.isFinite(Number(choice.price))&&Number(choice.price)>=0;
+  const gross=valid?roundCents(hotelCandidatePriceBRL(choice)):null;
+  // Taxas já incluídas e discriminadas saem da rubrica hospedagem, pois a viagem tem uma rubrica de taxas.
+  const tax=valid&&choice.taxEUR!=null&&Number.isFinite(Number(choice.taxEUR))?roundCents(Math.min(gross,Math.max(0,Number(choice.taxEUR)*fx))):0;
+  const taxi=valid&&choice.taxi!=null&&Number.isFinite(Number(choice.taxi))?roundCents(Math.max(0,Number(choice.taxi)*fx)):0;
+  const hotel=valid?roundCents(gross-tax):current;
+  return {key,i,choices,choice,valid,ref,current,gross,tax,taxi,hotel,impactRef:valid?roundCents(hotel+taxi-ref):null,impactCurrent:valid?roundCents(hotel+taxi-current):null};
+ });
+ const total=key=>roundCents(rows.reduce((n,r)=>n+(r[key]||0),0)),validCount=rows.filter(r=>r.valid).length,chosenCount=rows.filter(r=>r.choices.length).length;
+ const currentTrip=roundCents(estimate()*fx),currentBudgetHotel=roundCents((Number(state.estimates.hotel)||0)*fx),projectedHotel=total('hotel'),tax=total('tax'),taxi=total('taxi'),taxBudget=roundCents((Number(state.estimates.tax)||0)*fx);
+ const extraTax=roundCents(Math.max(0,tax-taxBudget));
+ // Se ainda não há uma escolha válida, mantenha exatamente a previsão atual.
+ const projectedTrip=validCount?roundCents(currentTrip-currentBudgetHotel+projectedHotel+taxi+extraTax):currentTrip;
+ const referenceTrip=roundCents(budgetScenarioTotal('medio')*fx);
+ return {fx,rows,validCount,chosenCount,gross:total('gross'),referenceHotel:total('ref'),currentHotel:total('current'),projectedHotel,tax,taxi,taxBudget,extraTax,currentTrip,currentBudgetHotel,projectedTrip,referenceTrip,impactCurrent:roundCents(projectedTrip-currentTrip),impactRef:roundCents(projectedTrip-referenceTrip)};
+}
+function renderHotelChoices(){
+ const summary=document.getElementById('hotelChoicesSummary');if(!summary)return;
+ const m=hotelChoiceProjection(),brl=n=>brlFormatter.format(n),sign=n=>n>0.005?'+'+brl(n):n<-.005?'−'+brl(Math.abs(n)):brl(0),tone=n=>n>0.005?'hotel-choice-over':n<-.005?'hotel-choice-good':'',delta=n=>n==null?'—':'<strong class="'+tone(n)+'">'+sign(n)+'</strong><small>'+(n<-.005?'economia':n>.005?'acréscimo':'sem diferença')+'</small>',currency=n=>'<strong>'+brl(n)+'</strong><small>≈ '+eur(n/m.fx)+'</small>';
+ document.getElementById('hotelChoicesCount').textContent=m.chosenCount+' de 4 escolhidas'+(m.chosenCount!==m.validCount?' · '+(m.chosenCount-m.validCount)+' a revisar':'');
+ const cards=[
+  ['Total das escolhas válidas',m.validCount?brl(m.gross):'—',m.validCount+' de 4 estadias · preço anunciado',''],
+  ['Hospedagem projetada',brl(m.projectedHotel),'Teto das datas atuais: '+brl(m.referenceHotel),tone(m.projectedHotel-m.referenceHotel)],
+  ['Impacto das escolhas na viagem',sign(m.impactCurrent),'Comparado ao orçamento atual de '+brl(m.currentTrip),tone(m.impactCurrent)],
+  ['Total projetado da viagem',brl(m.projectedTrip),'Cenário intermediário: '+brl(m.referenceTrip)+' · '+sign(m.impactRef),tone(m.impactRef)]
+ ];
+ summary.innerHTML=cards.map(([label,value,sub,cls])=>'<div class="hotel-choice-metric"><span>'+esc(label)+'</span><strong class="'+cls+'">'+esc(value)+'</strong><small>'+esc(sub)+'</small></div>').join('');
+ document.getElementById('hotelChoicesRows').innerHTML=m.rows.map(r=>{
+  const date=hotelRange(state.lodgingPlan.bounds[r.i],state.lodgingPlan.bounds[r.i+1]),x=r.choice,url=x&&cleanHotelUrl(x.url);
+  const name=x?(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.name)+' ↗</a>':'<strong>'+esc(x.name)+'</strong>'):'<strong>'+(r.choices.length>1?'Mais de uma escolha — revise a lista':'Nenhuma escolha ainda')+'</strong>';
+  const warning=r.choices.length>1?'Marque apenas uma opção para esta estadia.':x&&!r.valid?'Preço ou datas precisam ser atualizados; mantida a previsão atual.':'';
+  const price=r.valid?currency(r.gross)+'<small class="'+tone(r.gross-r.ref)+'">'+sign(r.gross-r.ref)+' vs. teto (preço anunciado)</small>'+(r.tax>0?'<small>Taxas incluídas: '+brl(r.tax)+'</small>':'')+(r.taxi>0?'<small>Táxi estimado: '+brl(r.taxi)+'</small>':''):'<strong>—</strong><small>Previsão mantida</small>';
+  return '<tr><td><small>'+esc(HOTEL_CITIES[r.i])+' · '+date+'</small>'+name+(warning?'<small class="hotel-choice-over">'+esc(warning)+'</small>':'')+'</td><td>'+currency(r.ref)+'</td><td>'+price+'</td><td>'+delta(r.impactRef)+'</td><td>'+delta(r.impactCurrent)+'<small>Previsão atual: '+brl(r.current)+'</small></td></tr>';
+ }).join('')+'<tr class="hotel-choice-total"><td>Total das estadias <small>Inclui previsão para as pendentes</small></td><td>'+currency(m.referenceHotel)+'</td><td>'+currency(m.projectedHotel)+'<small>Hospedagem sem taxas discriminadas</small></td><td>'+delta(roundCents(m.rows.reduce((n,r)=>n+(r.impactRef??0),0)))+'<small>Somente escolhas válidas</small></td><td>'+delta(m.impactCurrent)+'<small>Impacto total na viagem</small></td></tr>';
+ const taxText=m.tax?('Taxas já discriminadas nos anúncios: <strong>'+brl(m.tax)+'</strong> · previsão de taxas da viagem: '+brl(m.taxBudget)+'.'+(m.extraTax?' Excedente adicionado à projeção: '+brl(m.extraTax)+'.':'')):'Taxas municipais e outras cobranças não discriminadas devem ser confirmadas.';
+ const mismatch=Math.abs(m.currentHotel-m.currentBudgetHotel)>.02?' A previsão de hospedagem no orçamento geral difere das diárias do planejador; a projeção substitui a rubrica de hospedagem pelo total calculado.':'';
+ document.getElementById('hotelChoicesDetails').innerHTML='<p><strong>Como o impacto é calculado:</strong> preço anunciado − taxas já discriminadas (para evitar dupla contagem) + provisão de táxi − orçamento de referência. Os valores pendentes mantêm a previsão atual; as demais categorias permanecem como estão. '+esc(mismatch)+'</p><p>'+taxText+' <strong>Táxi adicional estimado: '+brl(m.taxi)+'.</strong> Confira se ele já está previsto em transportes antes de usar a projeção.</p><p>Pontos Livelo não são descontados do desembolso. Custos não confirmados podem alterar o total; o táxi é uma estimativa por trecho. O cenário intermediário de toda a viagem é a referência original, sem passagens internacionais.</p>';
+}
 function renderHotelPlanner(){
  const b=state.lodgingPlan.bounds, costs=HOTEL_KEYS.map((_,i)=>hotelCost(i));
  const el=document.getElementById('hotelSummary');if(!el)return;
@@ -784,7 +855,7 @@ function renderHotelPlanner(){
  select.innerHTML=options;filter.innerHTML='<option value="all">Todas as estadias</option>'+options;
  if(HOTEL_KEYS.includes(selected))select.value=selected;
  if(HOTEL_KEYS.includes(selectedFilter))filter.value=selectedFilter;
- renderHotelCandidates();renderHotelPriceCompare();
+ renderHotelChoices();renderHotelCandidates();renderHotelPriceCompare();
 }
 let editingHotelId=null;
 function focusHotelForm(index){document.getElementById('hcStay').value=HOTEL_KEYS[index];document.getElementById('hcName').focus();document.getElementById('hotelCandidateForm').scrollIntoView({behavior:'smooth',block:'center'});renderHotelPriceCompare();}
