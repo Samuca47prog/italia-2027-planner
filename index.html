@@ -322,7 +322,21 @@
 .hotel-filter-row{display:flex;gap:12px;align-items:end;margin:20px 0 12px}.hotel-filter-row .field{width:220px;max-width:50%}
 .hotel-candidates{display:grid;gap:11px}.hotel-option{border:1px solid var(--line);border-radius:12px;padding:15px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px}
 .hotel-option.selected{border-color:#7ca893;background:#f7fbf8}.hotel-option h4{font-size:16px;margin:0 0 4px}.hotel-option p{font-size:12px;color:var(--muted);margin:4px 0;overflow-wrap:anywhere}.hotel-option-price{text-align:right;white-space:nowrap}.hotel-option-price strong{font-size:19px;display:block}.hotel-option-price small{color:var(--muted);display:block}.hotel-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
-.hotel-option-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.hotel-option-actions .btn{padding:6px 10px;font-size:11px}.hotel-option-actions .btn:disabled{opacity:.45;cursor:not-allowed}.hotel-option-actions a{font-size:11px}.hotel-warning{font-size:11px;color:#a35a17!important;font-weight:700}
+.hotel-option-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.hotel-option-actions .btn{padding:6px 10px;font-size:11px}.hotel-option-actions .btn:disabled{opacity:.45;cursor:not-allowed}
+.hotel-option-actions .hotel-like{display:inline-flex;align-items:center;gap:5px;border:1px solid #e4c9cd;background:#fff;color:#95404c;font-weight:650}
+.hotel-option-actions .hotel-like[aria-pressed="true"]{border-color:#ac4356;background:#fce7eb;color:#a02c42}
+.hotel-option-actions .hotel-like:hover{background:#fce7eb}
+.hotel-option.liked{border-left:3px solid #ac4356}
+.hotel-opinion{margin-top:13px;padding:12px 0 0;border-top:1px solid var(--line)}
+.hotel-opinion label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+.hotel-opinion textarea{display:block;width:100%;min-height:65px;max-width:100%;resize:vertical;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:inherit;font-size:13px;line-height:1.5}
+.hotel-opinion textarea:focus{outline:2px solid #7ca893;outline-offset:1px}
+.hotel-opinion small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+.hotel-shortlist-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.hotel-shortlist-controls .btn{font-size:12px}
+.hotel-shortlist-controls .btn[aria-pressed="true"]{background:#fce7eb;color:#a02c42;border:1px solid #ac4356}
+.hotel-shortlist-controls .btn:disabled{opacity:.5;cursor:not-allowed}
+.hotel-shortlist-status{font-size:12px;color:var(--muted)}.hotel-option-actions a{font-size:11px}.hotel-warning{font-size:11px;color:#a35a17!important;font-weight:700}
 @media(max-width:900px){.hotel-summary-grid{grid-template-columns:repeat(2,1fr)}.hotel-candidate-form{grid-template-columns:repeat(2,minmax(0,1fr))}.hotel-form-actions{grid-column:1/-1}}
 @media(max-width:660px){.hotel-stay-grid,.hotel-moves{grid-template-columns:1fr}.hotel-candidate-form{grid-template-columns:1fr}.hotel-notes{grid-column:auto}.hotel-option{grid-template-columns:1fr}.hotel-option-price{text-align:left}.hotel-segment{padding:10px 2px}.hotel-segment strong{font-size:10px}.hotel-segment span,.hotel-segment small{font-size:9px}}
 
@@ -510,13 +524,14 @@
     <div id="hotelPriceCompare" class="note" style="margin-top:10px"></div>
     <div class="hotel-research-intro"><h3>Comparar hospedagens por estadia</h3><p class="sub">40 opções pesquisadas para dois adultos, com valores consultados em 28/12/2026, incluindo alternativas que precisam de confirmação e opções acima do teto. As notas de localização, conforto e logística são estimativas de adequação ao nosso roteiro, não notas oficiais. Campos desconhecidos ficam sem nota. Reconfirme preços, impostos, cama, banheiro, segurança, acesso e cancelamento antes de reservar.</p>
 <div class="hotel-quick-stays" id="hcQuickStays"></div>
+<div class="hotel-shortlist-controls"><button type="button" class="btn secondary" id="hcLikedOnly" aria-pressed="false" onclick="toggleHotelLikedFilter()">♡ Só curtidas · 0</button><button type="button" class="btn secondary" id="hcCopyShortlist" onclick="copyHotelShortlist()">Copiar curtidas e comentários</button><span class="hotel-shortlist-status" id="hcShortlistStatus" role="status"></span></div>
 <div class="hotel-filter-row research-filters">
  <div class="field"><label for="hcFilter">Cidade / datas</label><select id="hcFilter" onchange="renderHotelCandidates()"><option value="all">Todas as estadias</option></select></div>
  <div class="field"><label for="hcSort">Ordenar por</label><select id="hcSort" onchange="renderHotelCandidates()"><option value="overall">Melhor adequação geral</option><option value="location">Melhor localização</option><option value="comfort">Melhor conforto</option><option value="logistics">Melhor logística (estação)</option><option value="rating">Melhor nota dos hóspedes</option><option value="effective">Menor custo efetivo estimado</option><option value="price">Menor preço total</option><option value="night">Menor preço/noite</option><option value="flex">Cancelamento flexível</option><option value="washer">Máquina de lavar confirmada</option><option value="taxi">Menor táxi previsto</option><option value="livelo">Maior benefício Livelo</option><option value="score">Minhas preferências</option></select></div>
  <div class="field"><label for="hcPlatformFilter">Plataforma</label><select id="hcPlatformFilter" onchange="renderHotelCandidates()"><option value="all">Todas</option><option>Booking</option><option>Airbnb</option><option>Outro</option></select></div>
  <div class="field"><label for="hcBudgetFilter">Orçamento intermediário</label><select id="hcBudgetFilter" onchange="renderHotelCandidates()"><option value="all">Todas as faixas</option><option value="within">Até o teto</option><option value="above">Acima do teto</option></select></div>
- <div class="field"><label for="hcFeatureFilter">Preferências</label><select id="hcFeatureFilter" onchange="renderHotelCandidates()"><option value="all">Todas</option><option value="flexivel">Cancelamento grátis</option><option value="washer">Lavadora confirmada</option><option value="selected">Minha escolha</option><option value="personal">Minhas opções cadastradas</option></select></div>
- <div class="field"><label for="hcSearch">Pesquisar</label><input id="hcSearch" type="search" placeholder="Nome, bairro..." oninput="renderHotelCandidates()"></div>
+ <div class="field"><label for="hcFeatureFilter">Preferências</label><select id="hcFeatureFilter" onchange="renderHotelCandidates()"><option value="all">Todas</option><option value="flexivel">Cancelamento grátis</option><option value="washer">Lavadora confirmada</option><option value="selected">Minha escolha</option><option value="commented">Com comentário</option><option value="personal">Minhas opções cadastradas</option></select></div>
+ <div class="field"><label for="hcSearch">Pesquisar</label><input id="hcSearch" type="search" placeholder="Nome, bairro, comentário..." oninput="renderHotelCandidates()"></div>
 </div><details class="hotel-livelo-settings"><summary>Premissas de custo efetivo e Livelo</summary><p class="sub">O custo efetivo é preço anunciado + táxi estimado − benefício Livelo estimado. Taxas adicionais desconhecidas não são incluídas; pontos não são desconto imediato. No Booking, confirme a tarifa e a elegibilidade no <a href="https://www.livelo.com.br/juntar-pontos/parceiros/booking/BOK" target="_blank" rel="noopener">hotsite Livelo</a>. O táxi indicado é uma provisão por trecho, não uma tarifa confirmada.</p><div class="hotel-filter-row research-filters"><div class="field"><label for="hcLivelo">Pontos / US$</label><input id="hcLivelo" type="number" min="0" max="30" step="1" value="4" oninput="renderHotelCandidates()"></div><div class="field"><label for="hcUsd">Dólar (R$)</label><input id="hcUsd" type="number" min="1" step=".01" value="5.50" oninput="renderHotelCandidates()"></div><div class="field"><label for="hcMilheiro">Valor de 1.000 pontos (R$)</label><input id="hcMilheiro" type="number" min="0" step="1" value="25" oninput="renderHotelCandidates()"></div></div><p class="note">Nota geral: localização 35%, custo efetivo 30%, conforto 20%, logística 10% e flexibilidade 5%; pesos conhecidos são normalizados e a cobertura é informada. Nota de hóspedes é exibida separadamente.</p></details></div>
     <div id="hotelFormFeedback" role="status" aria-live="polite" style="display:none;margin:12px 0;padding:12px 14px;border-radius:9px;font-size:13px"></div>
     <div id="hotelCandidateList" class="hotel-candidates"></div>
@@ -530,7 +545,7 @@
   <button class="btn ghost" type="button" onclick="exportHotelBackup()">Baixar cópia JSON</button>
  </div>
  <div class="github-backup-status" id="githubHotelBackupStatus" role="status" aria-live="polite">A cópia no GitHub não é automática: é preciso confirmar o commit depois de colar os dados.</div>
- <p class="note"><strong>Privacidade:</strong> este repositório é público. Nomes, links, preços e observações salvos nesse arquivo poderão ser vistos por qualquer pessoa. Nunca inclua dados pessoais, códigos de reserva, endereço de hospedagem privada, telefone ou dados de pagamento.</p>
+ <p class="note"><strong>Privacidade:</strong> este repositório é público. Nomes, links, preços e observações salvos nesse arquivo poderão ser vistos por qualquer pessoa. Curtidas e comentários pessoais ficam fora da cópia para o GitHub; estão no backup JSON privado e na sincronização da conta. Nunca inclua dados pessoais, códigos de reserva, endereço de hospedagem privada, telefone ou dados de pagamento.</p>
 </div>
     <p class="note">Informe o valor total anunciado em reais (R$), incluindo taxas quando possível. A previsão original continua em euros (€) e aparece para comparação. Preços e disponibilidade são inseridos por você e não são atualizados automaticamente. O preço salvo corresponde às datas que estavam selecionadas no momento do cadastro. Se mudar as noites, confira novamente a tarifa antes de comparar ou reservar. Marcar “minha escolha” não registra pagamento nem confirmação de reserva. Use “Usar no orçamento” para converter o valor pesquisado em reais para euros na cotação configurada e atualizar a previsão daquela estadia. Nas opções pesquisadas pelo Booking, taxas discriminadas são descontadas da hospedagem para evitar dupla contagem na categoria de taxas; nos demais casos, confirme se precisam de ajuste.</p>
   </div>
@@ -801,25 +816,25 @@ function parseHotelBRL(input){
 }
 
 const GITHUB_HOTEL_FILE='data/hospedagens.json';
-function githubHotelPayload(){
- return {version:1,updatedAt:new Date().toISOString(),hotelCandidates:(state.hotelCandidates||[]).map(x=>({...x}))};
+function githubHotelPayload(forPublic=false){
+ return {version:1,updatedAt:new Date().toISOString(),hotelCandidates:(state.hotelCandidates||[]).map(x=>{const copy={...x};if(forPublic){delete copy.opinion;delete copy.opinionAt;delete copy.liked;delete copy.likedAt;}return copy;})};
 }
 function setGithubHotelStatus(message){
  const el=document.getElementById('githubHotelBackupStatus');if(el)el.textContent=message;
 }
-function exportHotelBackup(){
- const blob=new Blob([JSON.stringify(githubHotelPayload(),null,2)+'\n'],{type:'application/json'});
+function exportHotelBackup(forPublic=false){
+ const blob=new Blob([JSON.stringify(githubHotelPayload(forPublic),null,2)+'\n'],{type:'application/json'});
  const a=document.createElement('a'),url=URL.createObjectURL(blob);
  a.href=url;a.download='hospedagens-italia-2027.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2500);
  setGithubHotelStatus('Cópia JSON baixada. Para proteger os dados de perda, mantenha esse arquivo em um local seguro.');
 }
 async function copyHotelsForGitHub(){
- const content=JSON.stringify(githubHotelPayload(),null,2)+'\n';
+ const content=JSON.stringify(githubHotelPayload(true),null,2)+'\n';
  try{
   await navigator.clipboard.writeText(content);
   setGithubHotelStatus('Dados copiados. Abra o arquivo do GitHub, substitua TODO o conteúdo, cole e clique em Commit changes. Até confirmar o commit, o GitHub NÃO recebeu esses dados.');
  }catch(e){
-  exportHotelBackup();setGithubHotelStatus('O navegador não autorizou copiar automaticamente. Baixei um JSON: abra-o, copie todo o conteúdo e cole no arquivo do GitHub.');
+  exportHotelBackup(true);setGithubHotelStatus('O navegador não autorizou copiar automaticamente. Baixei um JSON: abra-o, copie todo o conteúdo e cole no arquivo do GitHub.');
  }
 }
 async function restoreHotelsFromGitHub(){
@@ -912,13 +927,47 @@ function removeHotelCandidate(id){if(!confirm('Remover esta hospedagem da sua li
 // Opções antigas eram registradas em euros. Sem currency, tratamos como EUR para preservar backups.
 function hotelCandidatePriceBRL(item){const n=Number(item.price)||0;return item.currency==='BRL'?n:n*Number(state.exchangeRate||6.20);}
 function hotelPriceDifference(item,i){const diff=hotelCandidatePriceBRL(item)-hotelCost(i)*Number(state.exchangeRate||6.20);if(Math.abs(diff)<0.01)return 'Igual à previsão';return `${diff>0?'+':'−'} ${brlFormatter.format(Math.abs(diff))} ${diff>0?'acima':'abaixo'} da previsão`;}
+function toggleHotelLike(id){
+ const item=hotelItem(id,true);if(!item)return;
+ item.liked=!item.liked;item.likedAt=new Date().toISOString();save();renderHotelCandidates();
+ const next=[...document.querySelectorAll('.hotel-option')].find(el=>el.dataset.hotelId===id)?.querySelector('.hotel-like');
+ (next||document.getElementById('hcLikedOnly'))?.focus({preventScroll:true});
+}
+function saveHotelOpinion(id,textarea){
+ const val=String(textarea.value||'').slice(0,2000),previous=hotelItem(id);if(!previous||val===(previous.opinion||''))return;
+ const item=hotelItem(id,true);item.opinion=val;item.opinionAt=new Date().toISOString();
+ save();
+ const status=textarea.closest('.hotel-opinion')?.querySelector('.hotel-opinion-status');if(status)status.textContent='Salvamento automático · confira a sincronização no topo.';
+ const copy=document.getElementById('hcCopyShortlist');if(copy)copy.disabled=!allHotelCandidates().some(x=>x.liked===true||String(x.opinion||'').trim());
+}
+function toggleHotelLikedFilter(){
+ const button=document.getElementById('hcLikedOnly');button.setAttribute('aria-pressed',button.getAttribute('aria-pressed')==='true'?'false':'true');renderHotelCandidates();
+}
+function hotelShortlistText(){
+ const items=allHotelCandidates().filter(x=>x.liked===true||String(x.opinion||'').trim());
+ const lines=['Hospedagens Itália 2027 — minhas curtidas e comentários'];
+ for(const key of HOTEL_KEYS){
+  const group=items.filter(x=>x.stay===key);if(!group.length)continue;
+  const i=HOTEL_KEYS.indexOf(key);lines.push('',HOTEL_CITIES[i]);
+  for(const x of group){lines.push((x.liked?'♥ ':'')+x.name+' · '+hotelRange(x.start,x.end)+' · '+brlFormatter.format(hotelCandidatePriceBRL(x)), 'Plataforma: '+hotelProvider(x)+' | Localização: '+(x.location??'a verificar')+' | Conforto: '+(x.comfort??'a verificar'), 'Minha opinião: '+(String(x.opinion||'').trim()||'Sem comentário'), cleanHotelUrl(x.url)||'');}
+ }
+ return lines.join('\n');
+}
+async function copyHotelShortlist(){
+ const status=document.getElementById('hcShortlistStatus');
+ try{await navigator.clipboard.writeText(hotelShortlistText());status.textContent='Copiado! Cole na conversa para comparar as opções.';}
+ catch(e){status.textContent='Não foi possível copiar. Use o backup JSON ou copie os comentários manualmente.';}
+}
 function selectResearchStay(key){document.getElementById('hcFilter').value=key;renderHotelCandidates();}
 function renderHotelCandidates(){
  const el=document.getElementById('hotelCandidateList');if(!el)return;
  const get=id=>document.getElementById(id)?.value||'all', which=get('hcFilter'),sort=get('hcSort'),platform=get('hcPlatformFilter'),budget=get('hcBudgetFilter'),feature=get('hcFeatureFilter'),query=(document.getElementById('hcSearch')?.value||'').toLowerCase().trim();
  const all=allHotelCandidates();
+ const likedFilter=document.getElementById('hcLikedOnly'),likedOnly=likedFilter?.getAttribute('aria-pressed')==='true',likedCount=all.filter(x=>x.liked===true).length;
+ if(likedFilter)likedFilter.textContent=(likedOnly?'♥ ':'♡ ')+'Só curtidas · '+likedCount;
+ const copy=document.getElementById('hcCopyShortlist');if(copy)copy.disabled=!all.some(x=>x.liked===true||String(x.opinion||'').trim());
  const quick=document.getElementById('hcQuickStays');if(quick)quick.innerHTML=['all',...HOTEL_KEYS].map((key,i)=>`<button type="button" class="btn ${which===key?'':'secondary'}" aria-pressed="${which===key}" onclick="selectResearchStay('${key}')">${i===0?'Todas · '+all.length:esc(HOTEL_LABELS[i-1])+' · '+hotelRange(state.lodgingPlan.bounds[i-1],state.lodgingPlan.bounds[i])+' · '+all.filter(x=>x.stay===key).length}</button>`).join('');
- const rows=all.filter(x=>(which==='all'||x.stay===which)&&(platform==='all'||hotelProvider(x)===platform)&&(budget==='all'||(budget==='within'?hotelCandidatePriceBRL(x)<=hotelBudgetRef(x):hotelCandidatePriceBRL(x)>hotelBudgetRef(x)))&&(feature==='all'||(feature==='washer'?x.washer===1:feature==='selected'?x.status==='selected':feature==='personal'?!x.research:x.cancel==='flexivel'))&&(!query||[x.name,x.area,x.notes].join(' ').toLowerCase().includes(query)));
+ const rows=all.filter(x=>(!likedOnly||x.liked===true)&&(which==='all'||x.stay===which)&&(platform==='all'||hotelProvider(x)===platform)&&(budget==='all'||(budget==='within'?hotelCandidatePriceBRL(x)<=hotelBudgetRef(x):hotelCandidatePriceBRL(x)>hotelBudgetRef(x)))&&(feature==='all'||(feature==='washer'?x.washer===1:feature==='selected'?x.status==='selected':feature==='commented'?Boolean(String(x.opinion||'').trim()):feature==='personal'?!x.research:x.cancel==='flexivel'))&&(!query||[x.name,x.area,x.notes,x.opinion].join(' ').toLowerCase().includes(query)));
  const value=x=>({overall:hotelOverall(x)?.value,location:x.location,comfort:x.comfort,logistics:x.logistics,rating:hotelRating10(x),effective:hotelEffective(x),price:hotelCandidatePriceBRL(x),night:hotelCandidatePriceBRL(x)/Math.max(1,x.end-x.start),flex:hotelFlex(x),washer:x.washer,taxi:x.taxi,livelo:hotelLivelo(x)?.benefit,score:(Number(x.score)||0)+(x.status==='selected'?10:0)})[sort];
  const asc=['effective','price','night','taxi'].includes(sort);
  const comparator=(a,b)=>{const av=value(a),bv=value(b);if(av==null&&bv==null)return hotelCandidatePriceBRL(a)-hotelCandidatePriceBRL(b);if(av==null)return 1;if(bv==null)return -1;return (asc?av-bv:bv-av)||hotelCandidatePriceBRL(a)-hotelCandidatePriceBRL(b);};
@@ -929,14 +978,15 @@ function renderHotelCandidates(){
  const i=HOTEL_KEYS.indexOf(x.stay);if(i<0)return '';
  const current=x.start===state.lodgingPlan.bounds[i]&&x.end===state.lodgingPlan.bounds[i+1],overall=hotelOverall(x),livelo=hotelLivelo(x),price=hotelCandidatePriceBRL(x),budget=hotelBudgetRef(x),diff=price-budget,rating=hotelRating10(x),provider=hotelProvider(x);
  const id=esc(x.id),url=cleanHotelUrl(x.url);
- return `<article class="hotel-option ${x.status==='selected'?'selected':''}"><div>
+ return `<article data-hotel-id="${id}" class="hotel-option ${x.status==='selected'?'selected':''} ${x.liked===true?'liked':''}"><div>
  <div class="hotel-badges"><span class="tag">${esc(provider)}</span>${x.research?'<span class="tag">Pesquisa '+esc(x.batch||'')+'</span>':''}<span class="tag">${rating==null?'Nota hóspedes a verificar':'Hóspedes '+esc(x.rating)+'/'+esc(x.ratingScale||10)}</span><span class="tag">${x.cancel==='flexivel'?'Cancelamento flexível':x.cancel==='nao'?'Não reembolsável':'Política a verificar'}${x.deadline?' até '+esc(x.deadline):''}</span>${x.washer===1?'<span class="pill">Lavadora confirmada</span>':''}${x.status==='selected'?'<span class="pill">✓ Minha escolha</span>':''}</div>
  <h4>${esc(x.name)}</h4><p><strong>${HOTEL_CITIES[i]}</strong> · ${hotelRange(x.start,x.end)} · ${x.end-x.start} noites · ${esc(x.area||'Bairro a verificar')}</p>
  <div class="research-scores">${metric('Localização*',x.location)}${metric('Conforto*',x.comfort)}${metric('Logística*',x.logistics)}${metric('Geral*',overall?.value)}</div>
  <p class="scenario-option-note">*Estimativa de adequação ao roteiro${overall?' · cobertura '+overall.coverage+'% dos pesos':''}. ${x.score?'Minha nota '+'★'.repeat(Math.min(5,Number(x.score))):''}</p>
  ${x.notes?'<p>'+esc(x.notes)+'</p>':''}
  ${current?'':`<p class="hotel-warning">Datas alteradas. Cotação de ${hotelRange(x.start,x.end)}; reconfirme antes de comparar.</p>`}
- <div class="hotel-option-actions">${url?'<a class="btn secondary" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Abrir hospedagem ↗</a>':''}<button class="btn secondary" type="button" onclick="chooseHotelCandidate('${id}')">${x.status==='selected'?'Desmarcar escolha':'⭐ Minha escolha'}</button><button class="btn ghost" type="button" onclick="applyHotelPrice('${id}')" ${current?'':'disabled'}>Usar no orçamento</button><button class="btn ghost" type="button" onclick="editHotelCandidate('${id}')">Editar dados</button><button class="btn ghost" type="button" onclick="removeHotelCandidate('${id}')">Remover</button></div></div>
+ <div class="hotel-option-actions"><button type="button" class="btn hotel-like" aria-pressed="${x.liked===true}" onclick="toggleHotelLike(this.closest('article').dataset.hotelId)">${x.liked===true?'♥ Gostei':'♡ Gostei'}</button>${url?'<a class="btn secondary" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">Abrir hospedagem ↗</a>':''}<button class="btn secondary" type="button" onclick="chooseHotelCandidate('${id}')">${x.status==='selected'?'Desmarcar escolha':'⭐ Minha escolha'}</button><button class="btn ghost" type="button" onclick="applyHotelPrice('${id}')" ${current?'':'disabled'}>Usar no orçamento</button><button class="btn ghost" type="button" onclick="editHotelCandidate('${id}')">Editar dados</button><button class="btn ghost" type="button" onclick="removeHotelCandidate('${id}')">Remover</button></div>
+ <div class="hotel-opinion"><label>Minha opinião sobre a hospedagem<textarea rows="2" maxlength="2000" aria-label="Minha opinião sobre ${esc(x.name)}" placeholder="O que gostei, pontos negativos, dúvidas ou motivos para escolher..." oninput="saveHotelOpinion(this.closest('article').dataset.hotelId,this)">${esc(x.opinion||'')}</textarea></label><small class="hotel-opinion-status">Comentário pessoal · salvo automaticamente no navegador e sincronizado quando conectado.</small></div></div>
  <div class="hotel-option-price"><strong>${brlFormatter.format(price)}</strong><small>${brlFormatter.format(price/Math.max(1,x.end-x.start))} / noite</small><small>Teto intermediário: ${brlFormatter.format(budget)}</small><span class="research-diff ${diff<=0?'good':'over'}">${diff<=0?'Economia ':'Acima do teto '}${brlFormatter.format(Math.abs(diff))}</span><small>${x.taxEUR!=null?(x.taxEUR===0?'Taxas incluídas no preço anunciado':'Taxas incluídas no total: '+eur(x.taxEUR)):'Impostos: confirmar detalhamento'}</small><small>Táxi: ${x.taxi==null?'a verificar':x.taxi===0?'sem provisão':eur(x.taxi)+' (estimativa)'}</small>${livelo?'<small>Livelo: ~'+Math.round(livelo.earned).toLocaleString('pt-BR')+' pts · '+brlFormatter.format(livelo.benefit)+'</small>':''}<small>Custo efetivo*</small><strong class="research-effective">${brlFormatter.format(hotelEffective(x))}</strong><small>*Sem despesas não confirmadas.</small>${x.quotedAt?'<small>Cotação original '+esc(x.quotedAt.split('-').reverse().join('/'))+'</small>':''}</div></article>`;
  };
  const groups=which==='all'?HOTEL_KEYS:[which];
@@ -1885,7 +1935,14 @@ function cloudMergeStates(local,remote){
  const byId=new Map();
  // Manter versões remotas de IDs já existentes; adicionar opções locais ainda não sincronizadas.
  for(const item of remote.hotelCandidates||[])if(item&&item.id)byId.set(item.id,item);
- for(const item of local.hotelCandidates||[])if(item&&item.id&&!byId.has(item.id))byId.set(item.id,item);
+ for(const item of local.hotelCandidates||[])if(item&&item.id){
+  if(!byId.has(item.id)){byId.set(item.id,item);continue;}
+  const current={...byId.get(item.id)};
+  for(const [field,at] of [['liked','likedAt'],['opinion','opinionAt']]){
+   if(Object.prototype.hasOwnProperty.call(item,field)&&(!Object.prototype.hasOwnProperty.call(current,field)||String(item[at]||'')>String(current[at]||''))){current[field]=item[field];current[at]=item[at];}
+  }
+  byId.set(item.id,current);
+ }
  result.hotelCandidates=[...byId.values()];
  // Não apagar despesas que existam apenas neste navegador.
  const expenses=new Map();
