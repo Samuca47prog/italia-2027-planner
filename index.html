@@ -2510,7 +2510,12 @@ function fxMergePurchases(local,remote){
   if(!x||typeof x.id!=='string')continue;
   if(!merged.has(x.id)||String(x.updatedAt||'')>=String(merged.get(x.id).updatedAt||''))merged.set(x.id,x);
  }
- return [...merged.values()];
+ // Um lançamento recuperado pode ter um ID novo. Se o original reaparecer ao combinar,
+ // mantenha o original e evite contabilizar duas vezes o mesmo comprovante.
+ const rows=[...merged.values()];
+ const fingerprint=x=>[x.date,x.type,String(x.provider||'').trim().toLocaleLowerCase('pt-BR'),Math.round(Number(x.euros)*100),Math.round(Number(x.brl)*100)].join('|');
+ const originals=new Set(rows.filter(x=>!x.recovered&&!x.deleted).map(fingerprint));
+ return rows.filter(x=>!x.recovered||x.deleted||!originals.has(fingerprint(x)));
 }
 function fxDateToday(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
 function fxPreviewPurchase(){
