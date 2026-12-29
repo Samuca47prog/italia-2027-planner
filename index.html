@@ -391,7 +391,7 @@
  <div class="cloud-decision hidden" id="cloudDecision">
   <strong id="cloudDecisionTitle">Escolha os dados a manter</strong><p id="cloudDecisionText"></p>
   <div class="button-row">
-   <button class="btn" type="button" onclick="cloudResolve('merge')">Combinar hospedagens</button>
+   <button class="btn" type="button" onclick="cloudResolve('merge')">Combinar dados e compras</button>
    <button class="btn secondary" type="button" onclick="cloudResolve('remote')">Usar dados da nuvem</button>
    <button class="btn secondary" type="button" onclick="cloudResolve('local')">Enviar dados deste navegador</button>
   </div>
@@ -2104,7 +2104,7 @@ function renderGlobalScenarioPanels(){
 // Sincronização com Supabase Auth + tabela protegida por RLS.
 // Nunca publicar service_role ou segredo. A publishable key é própria de apps públicos.
 let cloudClient=null,cloudUser=null,cloudReady=false,cloudTimer=null,cloudInFlight=false,cloudPending=false;
-let cloudSnapshot=null,cloudLastError='',cloudLoadedUserId=null,cloudSaveRevision=0;
+let cloudSnapshot=null,cloudSnapshotVersion=null,cloudVersion=null,cloudLastError='',cloudLoadedUserId=null,cloudSaveRevision=0;
 function cloudSetStatus(message,kind='local'){
  const p=document.getElementById('cloudStatus'),pill=document.getElementById('cloudPill');
  if(p)p.textContent=message;if(pill)pill.textContent=kind;
@@ -2133,17 +2133,17 @@ function cloudRenderAuth(){
  document.getElementById('cloudSigned').classList.toggle('hidden',!cloudUser);
  document.getElementById('cloudAccountName').textContent=cloudUser?.email||'';
 }
-function cloudDecisionShow(remote,reason){
- cloudSnapshot=remote;
+function cloudDecisionShow(remote,reason,version=null){
+ cloudSnapshot=remote;cloudSnapshotVersion=version;
+ try{localStorage.setItem(LS+'-cloud-conflict-backup',JSON.stringify({savedAt:new Date().toISOString(),local:cloudSafePayload(),remote}));}catch(e){}
  document.getElementById('cloudDecision').classList.remove('hidden');
  document.getElementById('cloudDecisionTitle').textContent=reason;
  document.getElementById('cloudDecisionText').textContent=
-  'Navegador: '+(state.hotelCandidates||[]).length+' hospedagem(ns) · Nuvem: '+(remote?.hotelCandidates||[]).length+
-  '. Escolha como combinar os dados para esta conta. A opção combinar preserva as hospedagens dos dois lados.';
+  'Navegador: '+(state.hotelCandidates||[]).length+' hospedagem(ns), '+fxPurchases(state.currencyPlan||{}).length+' compra(s) de moeda, '+(state.expenses||[]).length+' gasto(s). Nuvem: '+(remote?.hotelCandidates||[]).length+' hospedagem(ns), '+fxPurchases(remote?.currencyPlan||{}).length+' compra(s) de moeda, '+(remote?.expenses||[]).length+' gasto(s). Recomenda-se combinar para preservar os registros dos dois lados. Nenhum dado será substituído sem sua escolha.';
  cloudReady=false;
  cloudSetStatus('Escolha os dados antes de ativar a sincronização. Nenhum registro foi apagado.','Escolher');
 }
-function cloudDecisionHide(){document.getElementById('cloudDecision').classList.add('hidden');cloudSnapshot=null;}
+function cloudDecisionHide(){document.getElementById('cloudDecision').classList.add('hidden');cloudSnapshot=null;cloudSnapshotVersion=null;}
 function cloudLoadIntoState(data){
  const clean={...initial(),...data,
   estimates:{...initial().estimates,...(data.estimates||{})},
@@ -2177,6 +2177,7 @@ function cloudMergeStates(local,remote){
  for(const expense of local.expenses||[])if(expense.id&&!expenses.has(expense.id))expenses.set(expense.id,expense);
  result.expenses=[...expenses.values()];
  result.tasks={...(remote.tasks||{}),...(local.tasks||{})};
+ for(const h of result.hotelCandidates)if(h.booked&&h.paymentStatus==='paid'&&h.status==='selected')result.tasks[h.stay]=true;
  result.attractions={...(remote.attractions||{}),...(local.attractions||{})};
  result.attractionRatings={...(remote.attractionRatings||{}),...(local.attractionRatings||{})};
  result.attractionReviews=mergeAttractionReviews(local.attractionReviews,remote.attractionReviews);
@@ -2190,7 +2191,7 @@ function cloudMergeStates(local,remote){
 async function cloudResolve(choice){
  if(!cloudClient||!cloudUser)return;
  if(!['merge','remote','local'].includes(choice))return;
- const remote=cloudSnapshot;
+ const remote=cloudSnapshot,version=cloudSnapshotVersion;
  if(choice==='remote'&&remote){
   if(!confirm('Usar os dados da nuvem neste navegador? Dados locais diferentes podem ser substituídos. Exporte backup JSON antes.'))return;
   cloudLoadIntoState(remote);
@@ -2199,7 +2200,7 @@ async function cloudResolve(choice){
  }else{
   if(!confirm('Enviar os dados deste navegador para sua conta? A cópia da nuvem será substituída.'))return;
  }
- cloudDecisionHide();cloudReady=true;
+ cloudVersion=version;cloudDecisionHide();cloudReady=true;
  if(choice==='remote'&&remote){cloudSetStatus('Dados da nuvem carregados. Novas alterações serão sincronizadas.','Conectado');if(remote.sevenCityBudgetVersion!==1||remote.milanSundayVersion!==1||remote.florenceRhythmVersion!==1)cloudScheduleSave();return;}
  await cloudWrite();
 }
@@ -2218,24 +2219,25 @@ function sameBudgetStateAfterMigration(local,remote){
 }
 async function cloudLoadUser(user){
  if(!cloudClient||!user)return;
- cloudReady=false;cloudUser=user;cloudRenderAuth();
+ cloudReady=false;cloudVersion=null;cloudUser=user;cloudRenderAuth();
  cloudSetStatus('Carregando seus dados privados da nuvem...','Conectando');
  const {data,error}=await cloudClient.from('trip_planner_state').select('payload,updated_at').eq('user_id',user.id).maybeSingle();
  if(!cloudUser||cloudUser.id!==user.id)return;
  if(error){cloudSetStatus('Falha ao consultar o Supabase: '+error.message+'. Seus dados locais estão preservados.','Erro');return;}
  const remote=data?.payload;
+ cloudVersion=data?.updated_at||null;
  if(remote&&!cloudValidate(remote)){cloudSetStatus('Os dados remotos não têm o formato esperado. Nada foi substituído.','Erro');return;}
  const local=cloudSafePayload();
  if(remote){
   if(cloudMeaningful(local)&&!sameBudgetStateAfterMigration(local,remote)){
-   cloudDecisionShow(remote,'Há dados neste navegador e na nuvem');
+   cloudDecisionShow(remote,'Há dados neste navegador e na nuvem',cloudVersion);
    return;
   }
   const needsBudgetMigration=remote.sevenCityBudgetVersion!==1||remote.milanSundayVersion!==1||remote.florenceRhythmVersion!==1;
   cloudLoadIntoState(remote);cloudReady=true;if(needsBudgetMigration)cloudScheduleSave();
   cloudSetStatus('Dados da nuvem carregados. Alterações sincronizadas automaticamente.','Conectado');
  }else if(cloudMeaningful(local)){
-  cloudDecisionShow(null,'Este navegador já tem dados, mas sua conta ainda está vazia');
+  cloudDecisionShow(null,'Este navegador já tem dados, mas sua conta ainda está vazia',cloudVersion);
  }else{
   cloudReady=true;cloudSetStatus('Conta conectada. Próximas alterações serão salvas na nuvem.','Conectado');
  }
@@ -2246,15 +2248,34 @@ function cloudScheduleSave(){
  cloudSetStatus('Alterações locais salvas. Sincronizando com a nuvem...','Pendente');
  cloudTimer=setTimeout(()=>cloudWrite(),1100);
 }
+async function cloudReadConflict(userId){
+ const {data,error}=await cloudClient.from('trip_planner_state').select('payload,updated_at').eq('user_id',userId).maybeSingle();
+ if(error)throw error;
+ if(cloudUser?.id!==userId)return false;
+ if(data?.payload&&!cloudValidate(data.payload))throw Error('A versão mais recente na nuvem tem formato inesperado. Nenhum registro foi substituído.');
+ cloudDecisionShow(data?.payload||null,'A nuvem recebeu uma versão mais recente — combine os dados antes de salvar',data?.updated_at||null);
+ return false;
+}
 async function cloudWrite(){
  if(!cloudReady||!cloudUser||!cloudClient)return;
  if(cloudInFlight){cloudPending=true;return null;}
  cloudInFlight=true;
- const userId=cloudUser.id,revision=cloudSaveRevision,payload=cloudSafePayload();
+ const userId=cloudUser.id,revision=cloudSaveRevision,payload=cloudSafePayload(),baseVersion=cloudVersion;
  try{
-  const {error}=await cloudClient.from('trip_planner_state').upsert({user_id:userId,payload,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-  if(error)throw error;
-  if(cloudUser?.id===userId&&cloudSaveRevision===revision)cloudSetStatus('Salvo na nuvem ✓ · '+new Date().toLocaleTimeString('pt-BR'),'Sincronizado');
+  const nextVersion=new Date(Math.max(Date.now(),(Date.parse(baseVersion||'')||0)+1)).toISOString();
+  // Compare-and-swap: uma aba antiga nunca deve sobrescrever uma gravação mais recente.
+  const table=cloudClient.from('trip_planner_state');
+  const result=baseVersion
+   ?await table.update({payload,updated_at:nextVersion}).eq('user_id',userId).eq('updated_at',baseVersion).select('updated_at').maybeSingle()
+   :await table.insert({user_id:userId,payload,updated_at:nextVersion}).select('updated_at').maybeSingle();
+  if(cloudUser?.id!==userId)return false;
+  if(result.error){
+    if(!baseVersion&&result.error.code==='23505')return await cloudReadConflict(userId);
+    throw result.error;
+  }
+  if(!result.data)return await cloudReadConflict(userId);
+  cloudVersion=result.data.updated_at||nextVersion;
+  if(cloudSaveRevision===revision)cloudSetStatus('Salvo na nuvem ✓ · '+new Date().toLocaleTimeString('pt-BR'),'Sincronizado');
   cloudLastError='';
   return true;
  }catch(e){
@@ -2263,7 +2284,7 @@ async function cloudWrite(){
   return false;
  }finally{
   cloudInFlight=false;
-  if(cloudPending||cloudSaveRevision>revision){cloudPending=false;if(cloudUser?.id===userId)cloudScheduleSave();}
+  if(cloudPending||cloudSaveRevision>revision){cloudPending=false;if(cloudReady&&cloudUser?.id===userId)cloudScheduleSave();}
  }
 }
 // Se uma gravação falhou por falta de rede, tente outra vez automaticamente ao reconectar.
@@ -2299,7 +2320,7 @@ async function cloudLogout(){
  clearTimeout(cloudTimer);
  if(cloudReady&&cloudUser)await cloudWrite();
  if(cloudClient)await cloudClient.auth.signOut();
- cloudUser=null;cloudReady=false;cloudLoadedUserId=null;
+ cloudUser=null;cloudReady=false;cloudLoadedUserId=null;cloudVersion=null;
  cloudDecisionHide();cloudRenderAuth();
  cloudSetStatus('Sessão encerrada. Seus dados continuam no navegador; entre para acessar na nuvem.','Local');
 }
@@ -2317,7 +2338,7 @@ async function cloudInitialize(){
   document.getElementById('githubHotelBackup')?.classList.add('hidden');
   cloudRenderAuth();cloudSetStatus('Entre ou crie uma conta para sincronizar entre dispositivos.','Login');
   cloudClient.auth.onAuthStateChange((event,session)=>{
-   if(event==='SIGNED_OUT'){cloudUser=null;cloudReady=false;cloudRenderAuth();}
+   if(event==='SIGNED_OUT'){cloudUser=null;cloudReady=false;cloudVersion=null;cloudRenderAuth();}
    // O primeiro carregamento é feito por getSession abaixo, evitando dupla consulta.
   });
   const {data,error}=await cloudClient.auth.getSession();
