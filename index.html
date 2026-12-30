@@ -864,7 +864,16 @@ function hotelChoiceProjection(){
 }
 function setHotelBooked(index,value){
  const row=hotelChoiceProjection().rows.find(r=>r.i===index),x=row?.choice;if(!x)return;
- const item=hotelItem(x.id,true);if(!item)return;item.booked=!!value;item.bookedAt=new Date().toISOString();save();renderHotelChoices();
+ const item=hotelItem(x.id,true);if(!item)return;
+ if(value){
+  const existing=state.expenses.find(e=>e.hotelId===item.id || (item.name.toLowerCase().includes('oceania')&&String(e.name).toLowerCase().includes('oceania')));
+  if(!existing){
+   const input=prompt('Quanto já foi pago por esta hospedagem em euros? Deixe vazio se ainda não houve pagamento.','');
+   if(input===null){renderHotelChoices();return;}
+   if(input.trim()!==''){const amount=Number(input.replace(',','.'));if(!Number.isFinite(amount)||amount<0){alert('Informe um valor válido em euros.');renderHotelChoices();return;}state.expenses.push({id:'hotel-'+item.id,hotelId:item.id,name:'Hospedagem '+item.name,category:'hotel',amount,date:new Date().toISOString().slice(0,10)});}
+  }
+ }
+ item.booked=!!value;item.bookedAt=new Date().toISOString();save();renderAll();
 }
 function renderHotelChoices(){
  const summary=document.getElementById('hotelChoicesSummary');if(!summary)return;
@@ -1216,6 +1225,16 @@ function transportResearchBudget(){
  const urban=TRANSPORT_URBAN.reduce((n,r)=>n+r.target,0),taxi=taxis.reduce((n,r)=>n+r.cost,0);
  return {rows,privateRows,rail,urban,taxi,taxis,total:rail+urban+taxi,ref:SCENARIO_DATA.medio.transport};
 }
+
+function syncTrainExpense(key,r){
+ const t=state.transportTickets[key],id=key==='milano-roma-21'?'italo-milano-roma-20270221':'trem-'+key;
+ const existing=state.expenses.find(e=>e.id===id);
+ if(t.status!=='bought'||t.price==null||t.price==='')return;
+ const amount=Number(t.price);if(!Number.isFinite(amount)||amount<0)return;
+ if(existing){existing.amount=amount;existing.name='Trem '+r.from+' → '+r.to;existing.category='transport';}
+ else state.expenses.push({id,name:'Trem '+r.from+' → '+r.to,category:'transport',amount,date:new Date().toISOString().slice(0,10)});
+}
+
 function updateTransportTicket(key,field,value){
  const r=transportResearchRoutes().find(x=>transportTxKey(x)===key);if(!r)return;
  if(!['price','out','arrive','status','operator'].includes(field))return;
@@ -1224,7 +1243,7 @@ function updateTransportTicket(key,field,value){
  if(field==='status'&&!['planned','quoted','bought'].includes(value))return;
  state.transportTickets=state.transportTickets||{};
  state.transportTickets[key]={...transportTx(r),[field]:value,updatedAt:new Date().toISOString()};
- save();renderTransportLegs();
+ syncTrainExpense(key,r);save();renderAll();
 }
 function renderTransportLegs(){
  const p=transportResearchBudget(),rate=Number(state.exchangeRate||6.20),diff=p.ref-p.total;
@@ -1326,7 +1345,7 @@ function renderTransportHotels(){
 function renderTrainBalance(p){
  const rows=p.privateRows,done=rows.filter(r=>transportTx(r).status==='bought'),known=done.filter(r=>transportTx(r).price!==null&&transportTx(r).price!==undefined&&transportTx(r).price!=='');
  const estimated=rows.reduce((n,r)=>n+(Number(r.target)||0),0),paid=known.reduce((n,r)=>n+Number(transportTx(r).price),0),remaining=rows.filter(r=>transportTx(r).status!=='bought').reduce((n,r)=>n+(Number(r.target)||0),0),budget=Number(state.estimates?.transport)||0,general=spent('transport');
- document.getElementById('trainBalance').innerHTML='<p><strong>'+done.length+' de '+rows.length+' trechos comprados</strong> · Previsão dos trens '+transportMoney(estimated)+' · Pago nos trens '+transportMoney(paid)+' · Previsto para pendentes '+transportMoney(remaining)+'</p><p class="note">Orçamento geral de transporte: '+transportMoney(budget)+' · Gastos lançados no orçamento: '+transportMoney(general)+' · Saldo: '+transportMoney(budget-general)+'. '+(done.length>known.length?'Há compras sem valor pago preenchido.':'')+'</p><div style="overflow-x:auto"><table><thead><tr><th>Trecho</th><th>Previsto</th><th>Pago</th><th>Saldo</th><th>Situação</th></tr></thead><tbody>'+rows.map(r=>{const t=transportTx(r),v=t.status==='bought'&&t.price!==null&&t.price!==undefined&&t.price!==''?Number(t.price):null;return '<tr><td>'+transportDate(r.date)+' · '+esc(r.from)+' → '+esc(r.to)+'</td><td>'+transportMoney(Number(r.target)||0)+'</td><td>'+(v===null?'—':transportMoney(v))+'</td><td>'+(v===null?'—':transportMoney((Number(r.target)||0)-v))+'</td><td>'+(t.status==='bought'?'✓ Comprado':t.status==='quoted'?'Cotado':'Pendente')+'</td></tr>'}).join('')+'</tbody></table></div><p class="note">Saldo por trecho = previsto menos pago. Os valores de bilhetes e os gastos gerais são acompanhados separadamente. Registre também os pagamentos na aba Orçamento e gastos para atualizá-la.</p>';
+ document.getElementById('trainBalance').innerHTML='<p><strong>'+done.length+' de '+rows.length+' trechos comprados</strong> · Previsão dos trens '+transportMoney(estimated)+' · Pago nos trens '+transportMoney(paid)+' · Previsto para pendentes '+transportMoney(remaining)+'</p><p class="note">Orçamento geral de transporte: '+transportMoney(budget)+' · Gastos lançados no orçamento: '+transportMoney(general)+' · Saldo: '+transportMoney(budget-general)+'. '+(done.length>known.length?'Há compras sem valor pago preenchido.':'')+'</p><div style="overflow-x:auto"><table><thead><tr><th>Trecho</th><th>Previsto</th><th>Pago</th><th>Saldo</th><th>Situação</th></tr></thead><tbody>'+rows.map(r=>{const t=transportTx(r),v=t.status==='bought'&&t.price!==null&&t.price!==undefined&&t.price!==''?Number(t.price):null;return '<tr><td>'+transportDate(r.date)+' · '+esc(r.from)+' → '+esc(r.to)+'</td><td>'+transportMoney(Number(r.target)||0)+'</td><td>'+(v===null?'—':transportMoney(v))+'</td><td>'+(v===null?'—':transportMoney((Number(r.target)||0)-v))+'</td><td>'+(t.status==='bought'?'✓ Comprado':t.status==='quoted'?'Cotado':'Pendente')+'</td></tr>'}).join('')+'</tbody></table></div><p class="note">Saldo por trecho = previsto menos pago. Bilhetes comprados com valor registrado são lançados automaticamente no orçamento. Desmarcar não exclui um pagamento já registrado.</p>';
 }
 document.getElementById('extraTrainForm').addEventListener('submit',function(e){
  e.preventDefault();const f=new FormData(e.target),date=String(f.get('date')),day=Number(date.slice(8,10)),target=Number(f.get('target')),from=String(f.get('from')).trim(),to=String(f.get('to')).trim();
