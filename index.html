@@ -862,6 +862,10 @@ function hotelChoiceProjection(){
  const referenceTrip=roundCents(budgetScenarioTotal('medio')*fx);
  return {fx,rows,validCount,chosenCount,gross:total('gross'),referenceHotel:total('ref'),currentHotel:total('current'),projectedHotel,tax,taxi,taxBudget,extraTax,currentTrip,currentBudgetHotel,projectedTrip,referenceTrip,impactCurrent:roundCents(projectedTrip-currentTrip),impactRef:roundCents(projectedTrip-referenceTrip)};
 }
+function setHotelBooked(index,value){
+ const row=hotelChoiceProjection().rows.find(r=>r.i===index),x=row?.choice;if(!x)return;
+ const item=hotelItem(x.id,true);if(!item)return;item.booked=!!value;item.bookedAt=new Date().toISOString();save();renderHotelChoices();
+}
 function renderHotelChoices(){
  const summary=document.getElementById('hotelChoicesSummary');if(!summary)return;
  const m=hotelChoiceProjection(),brl=n=>brlFormatter.format(n),sign=n=>n>0.005?'+'+brl(n):n<-.005?'−'+brl(Math.abs(n)):brl(0),tone=n=>n>0.005?'hotel-choice-over':n<-.005?'hotel-choice-good':'',delta=n=>n==null?'—':'<strong class="'+tone(n)+'">'+sign(n)+'</strong><small>'+(n<-.005?'economia':n>.005?'acréscimo':'sem diferença')+'</small>',currency=n=>'<strong>'+brl(n)+'</strong><small>≈ '+eur(n/m.fx)+'</small>';
@@ -876,9 +880,11 @@ function renderHotelChoices(){
  document.getElementById('hotelChoicesRows').innerHTML=m.rows.map(r=>{
   const date=hotelRange(state.lodgingPlan.bounds[r.i],state.lodgingPlan.bounds[r.i+1]),x=r.choice,url=x&&cleanHotelUrl(x.url);
   const name=x?(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.name)+' ↗</a>':'<strong>'+esc(x.name)+'</strong>'):'<strong>'+(r.choices.length>1?'Mais de uma escolha — revise a lista':'Nenhuma escolha ainda')+'</strong>';
+  const confirmed=x&&(typeof x.booked==='boolean'?x.booked:x.paymentStatus==='paid');
+  const check=x?'<label style="display:block;margin-top:8px"><input type="checkbox" '+(confirmed?'checked':'')+' onchange="setHotelBooked('+r.i+',this.checked)"> Reserva confirmada</label>':'';
   const warning=r.choices.length>1?'Marque apenas uma opção para esta estadia.':x&&!r.valid?'Preço ou datas precisam ser atualizados; mantida a previsão atual.':'';
   const price=r.valid?currency(r.gross)+'<small class="'+tone(r.gross-r.ref)+'">'+sign(r.gross-r.ref)+' vs. teto (preço anunciado)</small>'+(r.tax>0?'<small>Taxas incluídas: '+brl(r.tax)+'</small>':'')+(r.taxi>0?'<small>Táxi estimado: '+brl(r.taxi)+'</small>':''):'<strong>—</strong><small>Previsão mantida</small>';
-  return '<tr><td><small>'+esc(HOTEL_CITIES[r.i])+' · '+date+'</small>'+name+(warning?'<small class="hotel-choice-over">'+esc(warning)+'</small>':'')+'</td><td>'+currency(r.ref)+'</td><td>'+price+'</td><td>'+delta(r.impactRef)+'</td><td>'+delta(r.impactCurrent)+'<small>Previsão atual: '+brl(r.current)+'</small></td></tr>';
+  return '<tr><td><small>'+esc(HOTEL_CITIES[r.i])+' · '+date+'</small>'+name+check+(warning?'<small class="hotel-choice-over">'+esc(warning)+'</small>':'')+'</td><td>'+currency(r.ref)+'</td><td>'+price+'</td><td>'+delta(r.impactRef)+'</td><td>'+delta(r.impactCurrent)+'<small>Previsão atual: '+brl(r.current)+'</small></td></tr>';
  }).join('')+'<tr class="hotel-choice-total"><td>Total das estadias <small>Inclui previsão para as pendentes</small></td><td>'+currency(m.referenceHotel)+'</td><td>'+currency(m.projectedHotel)+'<small>Hospedagem sem taxas discriminadas</small></td><td>'+delta(roundCents(m.rows.reduce((n,r)=>n+(r.impactRef??0),0)))+'<small>Somente escolhas válidas</small></td><td>'+delta(m.impactCurrent)+'<small>Impacto total na viagem</small></td></tr>';
  const taxText=m.tax?('Taxas já discriminadas nos anúncios: <strong>'+brl(m.tax)+'</strong> · previsão de taxas da viagem: '+brl(m.taxBudget)+'.'+(m.extraTax?' Excedente adicionado à projeção: '+brl(m.extraTax)+'.':'')):'Taxas municipais e outras cobranças não discriminadas devem ser confirmadas.';
  const mismatch=Math.abs(m.currentHotel-m.currentBudgetHotel)>.02?' A previsão de hospedagem no orçamento geral difere das diárias do planejador; a projeção substitui a rubrica de hospedagem pelo total calculado.':'';
@@ -1779,7 +1785,7 @@ function logHotelRow(key){
  if(i<0||bounds[i]===bounds[i+1])return '<div class="log-rail">Esta estadia não está ativa no plano atual.</div>';
  const h=allHotelCandidates().find(x=>x.stay===key&&x.status==='selected'&&x.start===bounds[i]&&x.end===bounds[i+1]);
  if(!h)return '<div class="log-rail"><strong>Hospedagem:</strong> nenhuma escolha válida para '+esc(hotelRange(bounds[i],bounds[i+1]))+'. <a href="#" onclick="showTab(\'reservas\');return false">Conferir hospedagens</a></div>';
- const confirmed=h.booked===true||h.paymentStatus==='paid',link=cleanHotelUrl(h.url);
+ const confirmed=typeof h.booked==='boolean'?h.booked:h.paymentStatus==='paid',link=cleanHotelUrl(h.url);
  return `<div class="log-rail ${confirmed?'paid':''}"><strong>${esc(h.name)}</strong> · ${confirmed?'Reserva confirmada':'Escolhida no planner; conferir reserva'} · ${esc(hotelRange(h.start,h.end))}<br><span class="muted">${esc(h.area||'Endereço a confirmar')} · horários de entrada e saída a confirmar.</span> ${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver hospedagem</a>`:''}</div>`;
 }
 function logRailRow(b,day){
@@ -2379,7 +2385,7 @@ function cloudMergeStates(local,remote){
  for(const item of local.hotelCandidates||[])if(item&&item.id){
   if(!byId.has(item.id)){byId.set(item.id,item);continue;}
   const current={...byId.get(item.id)};
-  for(const [field,at] of [['liked','likedAt'],['opinion','opinionAt']]){
+  for(const [field,at] of [['liked','likedAt'],['opinion','opinionAt'],['booked','bookedAt']]){
    if(Object.prototype.hasOwnProperty.call(item,field)&&(!Object.prototype.hasOwnProperty.call(current,field)||String(item[at]||'')>String(current[at]||''))){current[field]=item[field];current[at]=item[at];}
   }
   byId.set(item.id,current);
