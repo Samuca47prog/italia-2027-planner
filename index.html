@@ -2121,7 +2121,7 @@ function exportData(){let data={version:1,exportedAt:new Date().toISOString(),..
 const brlFormatter=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:2,maximumFractionDigits:2});
 const MONEY_PATTERN=/(?:€\s*\d[\d.,]*(?:\s*[–—-]\s*\d[\d.,]*)?|\d[\d.,]*\s*€|EUR\s*\d[\d.,]*(?:\s*[–—-]\s*\d[\d.,]*)?|\d[\d.,]*\s*EUR)/gi;
 function parseEuroNumber(value){
- const raw=String(value).replace(/[^\d.,]/g,'');
+ const raw=String(value).replace(/[^\d.,]/g,'').replace(/[.,]+$/,'');
  if(!raw)return NaN;
  const comma=raw.lastIndexOf(','),dot=raw.lastIndexOf('.');
  let normalized=raw;
