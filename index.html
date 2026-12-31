@@ -1830,7 +1830,14 @@ function logPreference(id,day){
 }
 function logGroupLabel(g){return g.label||g.ids.map(id=>logAttraction(id)?.name||id).join(' + ');}
 
-function getSanSiroBooking(){return state.routePlans?.italia_completa?.items?.find(x=>x.id==='booking-san-siro-20270220'&&x.date==='2027-02-20')||null;}
+function getSanSiroBooking(){
+ const r=state.attractionReviews?.x49;
+ if(r&&r.reserved===false)return null;
+ const route=state.routePlans?.italia_completa?.items?.find(x=>x.id==='booking-san-siro-20270220'&&x.date==='2027-02-20');
+ if(route)return route;
+ if(r?.reserved&&r.bookingDate==='2027-02-20')return {date:r.bookingDate,slot:r.bookingTime||'',title:'San Siro — estádio e museu',notes:'Ingresso reservado. Confirme a hora e as instruções do fornecedor.'};
+ return null;
+}
 function logisticsDaysForCurrentTrip(){
  const booking=getSanSiroBooking();if(!booking)return LOGISTICS_DAYS;
  return LOGISTICS_DAYS.map(d=>{
@@ -1846,9 +1853,72 @@ function logisticsDaysForCurrentTrip(){
  });
 }
 
+
+function logShift(time,delta){
+ const m=logMins(time)+delta;if(m<0||m>1439)return '';return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+}
+function logBoughtTicket(id,day){
+ const t=state.transportTickets?.[id+'-'+day];
+ return t?.status==='bought'&&/^\d{2}:\d{2}$/.test(t.out||'')&&/^\d{2}:\d{2}$/.test(t.arrive||'')&&logMins(t.arrive)>logMins(t.out)?t:null;
+}
+function logAdaptTickets(d){
+ const b=d.blocks.map(x=>({...x})),risks=[...d.risks],set=(i,v)=>Object.assign(b[i],v);
+ let t;
+ if(d.day===15&&(t=logBoughtTicket('roma-firenze',15))){
+  const dep=t.out,arr=t.arrive;
+  set(0,{s:logShift(dep,-120),e:logShift(dep,-30),title:'Acordar, café, checkout e ir a Termini',detail:'Saia com malas e margem. Do hotel à estação, reserve cerca de 15–20 min a pé com malas ou use táxi se preferir.',walk:20,reserve:30});
+  set(1,{s:logShift(dep,-30),e:arr,detail:'Margem na estação antes do embarque; os horários e a operadora comprados aparecem abaixo.',ride:logMins(arr)-logMins(dep),reserve:30});
+  set(2,{s:arr,e:logShift(arr,43),title:'Chegar à hospedagem e aguardar check-in',detail:'Caminhe desde SMN com malas. O início do check-in consta na reserva; confirme a chegada e pergunte sobre guarda de malas se chegar antes.',walk:10,reserve:10});
+  set(3,{s:logShift(arr,43),e:logShift(arr,103),k:'refeicao',title:'Check-in e almoço perto da estação',detail:'Conforme a janela confirmada da hospedagem, faça check-in ou deixe as malas antes de almoçar.',groups:undefined,walk:0,reserve:10});
+  set(4,{s:logShift(arr,103),e:logShift(arr,208),k:'passeio',title:'Duomo e seus arredores',detail:'Passeio a pé pelo centro; se subir à cúpula, confirme ingresso e horário.',groups:d.blocks[3].groups,walk:15,reserve:10});
+  set(5,{s:logShift(arr,208),e:logShift(arr,328)});
+  set(6,{s:logShift(arr,328),e:logShift(arr,388),title:'Pausa ou check-in pendente',detail:'Se ainda não entrou, confirme a entrada dentro da janela da hospedagem; caso contrário, faça uma pausa.',groups:undefined,walk:10,reserve:10});
+  set(7,{s:logShift(arr,388),e:'19:15'});set(8,{s:'19:30',e:'21:00'});
+  risks.splice(1,1,'Hospedagem de Florença: check-in conforme horário registrado na reserva; avise a propriedade sobre a chegada e confirme malas. A manhã de visitas ficou mais curta devido ao trem.');
+ }
+ if(d.day===16&&(t=logBoughtTicket('bologna-out',16))){
+  set(0,{e:t.out,detail:'Acordar, tomar café e sair para SMN; estar na estação cerca de 30 minutos antes da partida.',walk:10,reserve:30});
+  set(1,{s:t.out,e:t.arrive,ride:logMins(t.arrive)-logMins(t.out),reserve:0,detail:'Bilhete comprado; confira o número e os horários abaixo.'});
+  set(2,{s:t.arrive});
+ }
+ if(d.day===16&&(t=logBoughtTicket('bologna-back',16))){
+  set(7,{e:t.out,detail:'Saia do restaurante por volta de 20h45 e caminhe até Bologna Centrale. Calcule o trajeto a partir do restaurante e reserve tempo para chegar à plataforma.',walk:25,reserve:20});
+  set(8,{s:t.out,e:t.arrive,ride:logMins(t.arrive)-logMins(t.out),reserve:0,detail:'Retorno comprado; horários e operadora registrados abaixo.'});
+  set(9,{s:t.arrive,e:logShift(t.arrive,55)});
+ }
+ if(d.day===18&&(t=logBoughtTicket('firenze-milano',18))){
+  const dep=t.out,arr=t.arrive;
+  set(0,{s:logShift(dep,-265),e:logShift(dep,-165),title:'Acordar, café e checkout em Florença',detail:'Checkout até o limite da hospedagem. Confirme se é possível guardar as malas antes do embarque.',reserve:15});
+  set(1,{s:logShift(dep,-165),e:logShift(dep,-95),title:'Manhã livre próxima à estação',detail:'Janela curta: caminhada próxima ou café. Uffizi completo tende a não caber com folga antes deste trem.',groups:undefined,walk:15,reserve:10});
+  set(2,{s:logShift(dep,-95),e:logShift(dep,-60),title:'Recolher malas e lanche',detail:'Busque as malas e faça um lanche. Confirme o tempo real com a hospedagem.',reserve:10});
+  set(3,{s:logShift(dep,-60),e:dep,title:'Ir à estação SMN e embarcar',detail:'A hospedagem fica perto de SMN. Com malas, reserve cerca de 10 minutos a pé e procure chegar 30 minutos antes.',walk:10,reserve:30});
+  set(4,{s:dep,e:arr,ride:logMins(arr)-logMins(dep),reserve:0,detail:'Trem comprado. Confira os horários e operadora abaixo.'});
+  set(5,{s:arr,e:logShift(arr,114),title:'Chegada a Milão, almoço e check-in',detail:'A hospedagem fica perto da Centrale. O check-in começa no horário registrado; confirme instruções do teclado e guarda de malas se chegar antes.',walk:10,reserve:20});
+  set(6,{s:logShift(arr,114),e:'19:15'});
+  risks.splice(0,risks.length,'Manhã curta em Florença: o trem comprado não combina com um Uffizi completo no mesmo período. Escolha passeio leve próximo da estação.','Chegada a Milão antes do check-in: confirme acesso, horário e eventual guarda de malas com o anfitrião.');
+ }
+ const vo=logBoughtTicket('verona-out',19),vb=logBoughtTicket('verona-back',19);
+ if(d.day===19&&vo&&vb){
+  set(0,{s:logShift(vo.out,-90),e:logShift(vo.out,-30),detail:'Café cedo e saída para Milano Centrale, com margem antes do embarque.',walk:10,reserve:30});
+  set(1,{s:logShift(vo.out,-30),e:vo.arrive,ride:logMins(vo.arrive)-logMins(vo.out),reserve:30,detail:'Trem comprado; confira os dados abaixo.'});
+  set(2,{s:vo.arrive,e:'12:30'});set(3,{s:'12:30',e:'13:30'});set(4,{s:'13:30',e:logShift(vb.out,-62)});
+  set(5,{s:logShift(vb.out,-62),e:vb.out,detail:'Sair do centro com margem; da Arena à estação cerca de 20–25 min a pé. Se estiver mais distante ou com horário apertado, use transporte público.',walk:25,reserve:30});
+  set(6,{s:vb.out,e:vb.arrive,ride:logMins(vb.arrive)-logMins(vb.out),reserve:0,detail:'Retorno comprado; confira os dados abaixo.'});set(7,{s:vb.arrive,e:'21:15'});
+  risks.push('O trem de volta sai no fim da tarde. Preserve margem para voltar à estação e não planeje atrações distantes perto do embarque.');
+ }
+ if(d.day===21&&(t=logBoughtTicket('milano-roma',21))){
+  set(0,{s:logShift(t.out,-89),e:logShift(t.out,-34),detail:'Sair da hospedagem com antecedência. O horário do checkout do apartamento é posterior, mas o trem exige saída cedo.',walk:10,reserve:20});
+  set(1,{s:logShift(t.out,-34),e:t.out});set(2,{s:t.out,e:t.arrive,ride:logMins(t.arrive)-logMins(t.out),reserve:0,detail:'Trem comprado; confira os dados abaixo.'});set(3,{s:t.arrive});
+ }
+ const valid=b.every((x,i)=>x.s&&x.e&&logMins(x.e)>logMins(x.s)&&(!i||logMins(x.s)>=logMins(b[i-1].e)));
+ if(!valid)return {...d,risks:[...d.risks,'O horário comprado mudou e não coube na proposta automática. Confira e reorganize as janelas em Transportes.']};
+ return {...d,blocks:b,risks};
+}
+
 function buildLogisticsPlan(){
  const used=new Map(),coverage=new Map(),alternatives=new Map(),result=[];
- for(const d of logisticsDaysForCurrentTrip()){
+ for(const baseDay of logisticsDaysForCurrentTrip()){
+  const d=logAdaptTickets(baseDay);
   let walks=0,rides=0,visits=0,margin=0,interest=0;
   const blocks=d.blocks.map((b,i)=>{
    const window=Math.max(0,logMins(b.e)-logMins(b.s)),capacity=Math.max(0,window-(b.walk||0)-(b.ride||0)-(b.reserve||0));
@@ -1903,7 +1973,7 @@ function logHotelRow(key){
  const h=allHotelCandidates().find(x=>x.stay===key&&x.status==='selected'&&x.start===bounds[i]&&x.end===bounds[i+1]);
  if(!h)return '<div class="log-rail"><strong>Hospedagem:</strong> nenhuma escolha válida para '+esc(hotelRange(bounds[i],bounds[i+1]))+'. <a href="#" onclick="showTab(\'reservas\');return false">Conferir hospedagens</a></div>';
  const confirmed=typeof h.booked==='boolean'?h.booked:h.paymentStatus==='paid',link=cleanHotelUrl(h.url);
- return `<div class="log-rail ${confirmed?'paid':''}"><strong>${esc(h.name)}</strong> · ${confirmed?'Reserva confirmada':'Escolhida no planner; conferir reserva'} · ${esc(hotelRange(h.start,h.end))}<br><span class="muted">${esc(h.area||'Endereço a confirmar')} · horários de entrada e saída a confirmar.</span> ${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver hospedagem</a>`:''}</div>`;
+ return `<div class="log-rail ${confirmed?'paid':''}"><strong>${esc(h.name)}</strong> · ${confirmed?'Reserva confirmada':'Escolhida no planner; conferir reserva'} · ${esc(hotelRange(h.start,h.end))}<br><span class="muted">${esc(h.address||h.area||'Endereço a confirmar')} · ${h.checkinTime?'Check-in: '+esc(h.checkinTime):'Check-in a confirmar'} · ${h.checkoutTime?'Checkout: '+esc(h.checkoutTime):'Checkout a confirmar'}${h.accessNote?' · '+esc(h.accessNote):''}</span> ${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Ver hospedagem</a>`:''}</div>`;
 }
 function logRailRow(b,day){
  if(!b.rail)return '';
@@ -1912,7 +1982,7 @@ function logRailRow(b,day){
  const t=transportTx(r),bought=t.status==='bought',quoted=t.status==='quoted';
  const out=t.out||r.out,arrive=t.arrive||r.arrive;
  const invalid=/^\d{2}:\d{2}$/.test(out)&&/^\d{2}:\d{2}$/.test(arrive)&&logMins(arrive)<logMins(out);
- return `<div class="log-rail ${bought?'paid':''}"><strong>${esc(r.from)} → ${esc(r.to)}</strong> · <span class="log-chip ${bought?'':'pending'}">${bought?'Bilhete comprado':quoted?'Cotado':'A confirmar'}</span><br>Saída: ${esc(out)} · Chegada: ${esc(arrive)} · ${esc(r.duration)}${invalid?'<br><strong>Horários inconsistentes: chegada anterior à partida. Confira o bilhete.</strong>':''}<br><span class="muted">${t.out||t.arrive?'Horários registrados na aba Transportes prevalecem sobre a janela sugerida.':'Referência de pesquisa, não horário emitido.'}</span> <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Consultar serviço ↗</a></div>`;
+ return `<div class="log-rail ${bought?'paid':''}"><strong>${esc(r.from)} → ${esc(r.to)}</strong>${t.operator?' · '+esc(t.operator):''} · <span class="log-chip ${bought?'':'pending'}">${bought?'Bilhete comprado':quoted?'Cotado':'A confirmar'}</span><br>Saída: ${esc(out)} · Chegada: ${esc(arrive)} · ${esc(r.duration)}${invalid?'<br><strong>Horários inconsistentes: chegada anterior à partida. Confira o bilhete.</strong>':''}<br><span class="muted">${t.out||t.arrive?'Horários registrados na aba Transportes prevalecem sobre a janela sugerida.':'Referência de pesquisa, não horário emitido.'}</span> <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Consultar serviço ↗</a></div>`;
 }
 function logNotesMarkup(id,day=false){
  const note=state.logisticsNotes?.[id]?.text||'';
