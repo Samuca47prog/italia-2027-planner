@@ -431,13 +431,13 @@ document.addEventListener('click',event=>{
 // Derive the displayed walk from the same choices as the guide and tickets.
 function arrivalWalk(){
   const visits=dailyVisits(ARRIVAL_DATE).filter(x=>x.a.city==='Roma');
-  const names={vp08:'Fontana di Trevi',a9:'Piazza di Spagna',a2:'Piazza Navona',x03:'Campo de’ Fiori'};
+  const names={a8:'Villa Borghese e Terrazza del Pincio',vp08:'Fontana di Trevi',a9:'Piazza di Spagna',a2:'Piazza Navona',x03:'Campo de’ Fiori'};
   const stops=visits.map(x=>({...x,place:names[x.a.id]||x.a.name}));
   const morning=stops.filter(x=>x.time&&x.time<ARRIVAL_WINDOWS.lunch.s);
   const afternoon=stops.filter(x=>x.time&&x.time>=ARRIVAL_WINDOWS.lunch.e);
   const exterior=afternoon.some(x=>x.a.id==='a2')&&!stops.some(x=>x.a.id==='a1');
   const directions=rows=>rows.flatMap(x=>[
-    ...(exterior&&x.a.id==='a2'?['Pantheon, Roma, Italia']:[]),x.place+', Roma, Italia'
+    ...(exterior&&x.a.id==='a2'?['Pantheon, Roma, Italia']:[]),x.a.id==='a8'?'Terrazza del Pincio, Villa Borghese, Roma, Italia':x.place+', Roma, Italia'
   ]);
   return {morning,afternoon,path:directions(stops),directions,exterior};
 }

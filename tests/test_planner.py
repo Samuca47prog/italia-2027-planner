@@ -42,7 +42,7 @@ class Planner(unittest.TestCase):
         self.assertEqual(self.errors, [])
 
     def test_arrival_schedule(self):
-        stops = [["a9","11:15"],["vp08","11:55"],["a2","14:15"],["x03","15:05"]]
+        stops = [["a9","11:15"],["a8","11:50"],["vp08","13:00"],["a2","14:55"],["x03","15:40"]]
         self.assertEqual(self.js("dailyVisits(ARRIVAL_DATE).map(x=>[x.a.id,x.time])"), stops)
         self.assertEqual(self.js("visitWarnings(dailyVisits(ARRIVAL_DATE))"), [])
         self.assertEqual(self.js("buildLogisticsPlan().days[0].blocks.flatMap(b=>b.planned.flatMap(g=>g.ids))"),
@@ -50,9 +50,9 @@ class Planner(unittest.TestCase):
         self.assertTrue(self.js("dailyVisits(hotelDate(12)).some(x=>x.a.id==='a1')"))
         self.page.click("#arrivalOverview [data-open=logistica]")
         text = self.find("#logisticsDetail").inner_text()
-        for word in ["Piazza di Spagna", "Trevi", "Almoço", "Navona", "Campo de", "16:30"]:
+        for word in ["Piazza di Spagna", "Pincio", "Trevi", "Almoço", "Navona", "Campo de", "16:30"]:
             self.assertIn(word, text)
-        self.js("visitSet('a2','planTime','13:10')")
+        self.js("visitSet('a2','planTime','13:50')")
         self.assertTrue(self.js("visitWarnings(dailyVisits(ARRIVAL_DATE)).some(w=>w.includes('almoço'))"))
 
     def test_arrival_changes_propagate(self):
