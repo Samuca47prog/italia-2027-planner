@@ -502,7 +502,7 @@
  <label>Situação <select id="visitStatus" onchange="renderVisitBookings()"><option value="planned">Meu plano</option><option value="all">Catálogo completo</option><option value="pending">Pagamento pendente</option><option value="reserved">Confirmados</option><option value="free">Gratuitos / incluídos</option><option value="optional">Não selecionados</option></select></label>
  <label>Pesquisar<input id="visitSearch" placeholder="Nome da atração" oninput="renderVisitBookings()"></label></div>
  <div id="visitWarnings"></div><div id="visitList" class="visit-list"></div></div>
- <div class="card pad section"><h3>Distribuição por dia e cidade</h3><div id="visitByDay"></div></div>
+ <div class="card pad section"><h3>Resumo de passeios por cidade</h3><p class="note">Valores em euros para duas pessoas. O sugerido usa a recomendação inicial; o planejado acompanha as atrações selecionadas e os valores dos cards. O gasto usa os pagamentos registrados. O valor por pessoa é uma divisão do total previsto por dois.</p><div id="visitCityTable"></div></div><div class="card pad section"><h3>Distribuição por dia e cidade</h3><div id="visitByDay"></div></div>
  <div class="button-row"><button class="btn secondary" onclick="showTab('atracoes')">Guia de atrações</button><button class="btn secondary" onclick="showTab('financeiro')">Orçamento geral</button></div>
 </section>
 
@@ -1752,6 +1752,26 @@ function visitEntry(a){
  const receipt=state.expenses.find(e=>e.attractionId===a.id||e.id===attractionExpenseId(a.id));
  return {a,r,p,selected,date,time,minutes:r.planMinutes||p.minutes||a.minutes||60,price,receipt,paid:receipt?Number(receipt.amount)||0:0,option:r.planTicket||'',note:r.planNote||'',conditional:p.note||''};
 }
+function renderVisitCityTable(){
+ const host=document.getElementById('visitCityTable');if(!host)return;
+ const entries=ATTRACTIONS.map(visitEntry);
+ const money=(value,unknown)=>eur(value)+(unknown?' + '+unknown+' a confirmar':'');
+ host.innerHTML=ATTRACTION_CITY_ORDER.map(city=>{
+  const items=entries.filter(x=>x.a.city===city&&(x.selected||['E','R'].includes(x.p.level)||x.receipt));
+  if(!items.length)return '';
+  const total={suggested:0,planned:0,paid:0,su:0,pu:0};
+  const body=items.sort((a,b)=>a.date.localeCompare(b.date)||a.a.name.localeCompare(b.a.name,'pt-BR')).map(x=>{
+   const recommended=['E','R'].includes(x.p.level),suggested=recommended?x.p.price:null;
+   if(recommended){if(suggested==null)total.su++;else total.suggested+=Number(suggested);}
+   if(x.selected&&!x.receipt){if(x.price==null)total.pu++;else total.planned+=Number(x.price);}
+   if(x.receipt){total.paid+=x.paid;total.planned+=x.paid;}
+   const ticket=x.option||((VISIT_OPTIONS[x.a.id]||[]).find(o=>o[1]===x.price)?.[0])||'';
+   const pp=x.selected?(x.receipt?x.paid:x.price):null;
+   return '<tr><td><strong>'+esc(x.a.name)+'</strong><br><small>'+esc(ticket||x.conditional||'')+'</small></td><td>'+esc(x.date?attractionDayLabel(x.date):'—')+'</td><td>'+(!x.selected?'—':pp==null?'A confirmar':eur(pp/2)+'<br><small>média por pessoa</small>')+'</td><td>'+(recommended?(suggested==null?'A confirmar':eur(suggested)):'—')+'</td><td>'+(!x.selected&&!x.receipt?'—':x.receipt?eur(x.paid):x.price==null?'A confirmar':eur(x.price))+'</td><td>'+(x.receipt?eur(x.paid):'—')+'</td></tr>';
+  }).join('');
+  return '<h4>'+esc(city)+'</h4><p><strong>Sugerido: '+money(total.suggested,total.su)+' · Planejado: '+money(total.planned,total.pu)+' · Gasto: '+eur(total.paid)+'</strong></p><div class="table-wrap"><table><thead><tr><th>Atração e ingresso</th><th>Dia</th><th>Por pessoa</th><th>Sugerido · casal</th><th>Planejado · casal</th><th>Pago · casal</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+ }).join('')||'<p class="note">Selecione atrações para montar seu resumo.</p>';
+}
 function visitPending(){
  const selected=ATTRACTIONS.map(visitEntry).filter(x=>x.selected);
  const pending=selected.filter(x=>!x.receipt);
@@ -1804,7 +1824,7 @@ function visitWarnings(selected){
  return warnings;
 }
 function renderVisitBookings(){
- const host=document.getElementById('visitList');if(!host)return;
+ const host=document.getElementById('visitList');if(!host)return;renderVisitCityTable();
  const sel=visitPending(),actual=spent('tickets'),budget=Number(state.estimates.tickets)||0,total=roundCents(actual+sel.total);
  const stats=[['Orçamento de referência',eur(budget)],['Executado',eur(actual)],['Pendente estimado',eur(sel.total)+(sel.unknown?' + '+sel.unknown+' sem preço':'')],['Projeção do meu plano',eur(total)],['Diferença da referência',(total>budget?'+':'')+eur(total-budget)]];
  document.getElementById('visitSummary').innerHTML='<div class="visit-plan-stats">'+stats.map(([k,v])=>'<div class="visit-plan-stat"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div><p class="note">'+sel.selected.length+' atrações no plano · '+sel.selected.filter(x=>x.r.reserved).length+' confirmadas. O valor previsto não altera o orçamento original.</p>';
