@@ -1,43 +1,36 @@
-# Itália 2027 — Planejador de Viagem 🇮🇹
+# Itália 2027
 
-Planejador pessoal de viagem com roteiro diário, atrações, voos, hotéis, orçamento em EUR/BRL e comparação de hospedagens.
+Planejador de viagem em português. A Visão geral reúne pendências, reservas prioritárias, conflitos e valores para o casal. A aba ativa fica no endereço da página. Por exemplo, `#passeios` abre a agenda.
 
-## Estado do projeto
-**Migração em andamento.** O aplicativo original foi desenvolvido em um único arquivo HTML. Ele ainda precisa ser enviado para a raiz deste repositório como `index.html`. A versão estável não deve ser substituída por protótipos incompletos.
+## Como funciona
 
-## Como adicionar a versão atual
-1. Baixe do histórico da conversa no ChatGPT o arquivo `planejador_italia_2027_hospedagens_em_reais.html`.
-2. Neste repositório, clique em **Add file → Upload files**.
-3. Renomeie o arquivo para `index.html` antes de enviar (ou faça isso localmente).
-4. Faça o commit na branch `main`.
-5. Para publicar: **Settings → Pages → Build and deployment → Deploy from a branch → main / (root)**.
+- O Guia e Passeios compartilham a seleção, o dia e o valor estimado. Uma reserva confirmada tem precedência sobre o plano. Em dados antigos, a escolha explícita de Passeios prevalece sobre o Guia. Sem escolha explícita, valem as sugestões iniciais.
+- A agenda alimenta o roteiro ativo e a logística. Os roteiros alternativos continuam independentes. Sugestões de horários e deslocamentos precisam ser conferidas antes da compra.
+- As tarefas vinculadas usam a confirmação ou compra de origem quando ela existe. Uma ida e volta exige os dois trechos. Tarefas manuais continuam editáveis.
+- O orçamento de referência é editável. A projeção soma os pagamentos registrados aos saldos estimados por categoria. Preços desconhecidos ficam fora da soma. A aba de câmbio usa os mesmos saldos e desconta a moeda já adquirida.
+- Os hotéis são cotados em reais. O orçamento usa euros com cotação inicial de R$ 6,20. Pagamentos convertidos mantêm a cotação registrada. Desconfirmar a hospedagem preserva o pagamento até a revisão em Orçamento.
+- Valores e escolhas são armazenados no navegador. A sincronização com o Supabase exige uma sessão autenticada. Em caso de versões divergentes, a tela pede uma decisão antes de gravar.
 
-## Roteiro-base (sujeito a ajustes)
-- 07/02/2027: saída de Porto Alegre.
-- 08–11/02: evento corporativo em Roma.
-- 12–13/02: Roma.
-- 14–17/02: Florença como base, com passeios a Bolonha (16/02) e Pisa (17/02).
-- 18–19/02: Milão.
-- 20/02: retorno de trem a Roma.
-- 21/02: voo de Roma às 21h50.
-- 22/02: chegada prevista em Porto Alegre às 10h.
+## Desenvolvimento
 
-**Voos são referências de planejamento e não bilhetes emitidos.**
+A página estática usa `index.html`, `decisions.js`, `decisions.css` e a configuração pública de conexão já existente. Não há etapa de compilação. Mantenha esses arquivos na mesma pasta.
 
-## Regras que devem ser preservadas
-- Hotel pesquisado: valor informado e persistido em **BRL**.
-- Orçamento planejado: em **EUR**, com conversão visual para BRL; câmbio inicial de **R$ 6,20/€**.
-- Permitir comparar hospedagens, salvá-las com links, marcar favoritas e estimar custos.
-- Preservar prioridades, filtros, orçamento diário e exportação/importação de backup JSON.
-- Não colocar reservas reais, dados pessoais, documentos, tokens ou arquivos de backup no Git.
-- Antes de modificar a estrutura de dados, assegurar compatibilidade com os backups e o `localStorage` existentes.
-
-## Próximos passos
-Confira as Issues deste repositório. Prioridade 1: corrigir o salvamento de hospedagens e implementar testes de persistência. A separação em CSS/JS vem depois, sem reescrita completa.
-
-## Desenvolvimento local
-Depois de adicionar `index.html`, abra-o diretamente no navegador ou sirva a pasta por HTTP:
-```bash
+```sh
 python -m http.server 8000
 ```
-Acesse http://localhost:8000. Prefira testar em servidor local, pois pré-visualizadores incorporados podem impor restrições.
+
+Abra [o ambiente local](http://localhost:8000). Para testes manuais isolados use um perfil vazio e sem login. Antes de alterar dados reais, exporte o JSON em Orçamento e gastos. Preserve a chave de armazenamento e a compatibilidade de importação com versões anteriores.
+
+## Testes
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python -m unittest discover -s tests -v
+```
+
+Para usar um Chromium já instalado, informe o caminho do executável na variável de ambiente `CHROMIUM`. A suíte usa contextos descartáveis e bloqueia a configuração da conta e as chamadas de rede. O teste de conflito simula uma resposta de versão divergente. Ele não valida o serviço em produção.
+
+## Privacidade
+
+Não envie dados pessoais, recibos, documentos, backups, senhas ou chaves secretas ao Git. Use exemplos fictícios nos testes. O aplicativo registra escolhas de planejamento e pagamentos informados manualmente. Ele não efetua compras.
