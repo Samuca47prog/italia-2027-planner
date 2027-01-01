@@ -184,7 +184,7 @@ function renderDecisions(){
   const clock=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   const metric=(tab,title,value,hint,key='')=>`<button type="button" data-open="${tab}" data-key="${key}"><span>${title} →</span><strong>${value}</strong><small>${hint}</small></button>`;
   document.getElementById('decisions').innerHTML=`
-    <div class="head-row"><div><h2>Central de decisões</h2><p class="sub">Viagem particular · valores para dois, sem voos internacionais</p></div>
+    <div class="head-row"><div><h2>Central de decisões</h2><p class="sub">08 e 12–21/02 · gastos pessoais para dois, sem voos internacionais</p></div>
     <button type="button" class="btn secondary" data-open="roteiro">Ver roteiro ativo →</button></div>
     <div class="decision-stats">
     ${metric('financeiro','Projeção total',eur(projection.total),eur(Math.abs(projection.delta))+(projection.delta>0?' acima do orçamento':' de margem'))}
@@ -239,6 +239,11 @@ function openDecision(tab,key=''){
     }
     priorityGoCard(key);
     return;
+  }
+  if(tab==='previsao'&&ROUTE_DATES.includes(key)){
+    byId('budgetCity').value='all';byId('budgetStart').value=key;byId('budgetEnd').value=key;
+    renderDailyBudget();
+    return focusDestination(byId('arrivalBudgetActions'));
   }
   if(tab==='transportes')return focusDestination(byId('rail-'+key)||byId('transportLegs'));
   if(tab==='reservas')return focusDestination(byId('stay-'+key)||byId('hotelChoices'));
@@ -421,3 +426,65 @@ document.addEventListener('click',event=>{
   if(button?.dataset.routeEdit)editRouteActivity(button.dataset.routeEdit);
   if(button?.dataset.routeRemove)removeRouteActivity(button.dataset.routeRemove);
 });
+
+// Arrival has personal sightseeing but no private hotel night.
+// Derive the displayed walk from the same choices as the guide and tickets.
+function arrivalWalk(){
+  const visits=dailyVisits(ARRIVAL_DATE).filter(x=>x.a.city==='Roma');
+  const names={vp08:'Fontana di Trevi',a9:'Piazza di Spagna',a2:'Piazza Navona',x03:'Campo de’ Fiori'};
+  const stops=visits.map(x=>({...x,place:names[x.a.id]||x.a.name}));
+  const morning=stops.filter(x=>x.time&&x.time<ARRIVAL_WINDOWS.lunch.s);
+  const afternoon=stops.filter(x=>x.time&&x.time>=ARRIVAL_WINDOWS.lunch.e);
+  const exterior=afternoon.some(x=>x.a.id==='a2')&&!stops.some(x=>x.a.id==='a1');
+  const directions=rows=>rows.flatMap(x=>[
+    ...(exterior&&x.a.id==='a2'?['Pantheon, Roma, Italia']:[]),x.place+', Roma, Italia'
+  ]);
+  return {morning,afternoon,path:directions(stops),directions,exterior};
+}
+function arrivalLogistics(base){
+  const {morning,afternoon,directions,exterior}=arrivalWalk();
+  const blocks=base.blocks.map(b=>{
+    const visits=b===ARRIVAL_WINDOWS.morning?morning:b===ARRIVAL_WINDOWS.afternoon?afternoon:null;
+    if(!visits)return b;
+    const path=directions(visits);
+    const groups=visits.map(x=>({ids:[x.a.id],min:x.minutes}));
+    const trevi=visits.some(x=>x.a.id==='vp08');
+    const detail=b===ARRIVAL_WINDOWS.morning
+      ? 'Ajuste o início ao horário em que conseguirem deixar as malas.'+(trevi?' Se houver atraso, comecem direto por Trevi.':'')
+      : (exterior?'Passe pela fachada do Pantheon a caminho de Navona. ':'')+'Reserve a última parte da tarde para um café ou antecipe a volta ao hotel.';
+    return {...b,path,groups,detail,title:visits.length?visits.map(x=>x.place).join(' → '):b.title};
+  });
+  return {...base,blocks};
+}
+function isOriginalArrival(item,baseline){
+  if(item.date!==ARRIVAL_DATE||item.edited||!['italia-completa-base-0','italia-completa-base-1'].includes(item.id))return false;
+  const seed=baseline.find(x=>x.id===item.id);
+  return seed&&['date','city','slot','title','notes'].every(k=>seed[k]===item[k]);
+}
+function arrivalRouteEntries(){
+  const day=arrivalLogistics(LOGISTICS_DAYS[0]);
+  return day.blocks.flatMap((b,i)=>b.rail?[]:[{
+    id:'arrival-'+i,date:ARRIVAL_DATE,city:'Roma',slot:b.s+'–'+b.e,title:b.title,
+    notes:b.detail,source:{tab:'logistica',id:'8',label:'Logística'}
+  }]);
+}
+function arrivalCard(){
+  const {morning,afternoon,path,exterior}=arrivalWalk();
+  const morningWindow=ARRIVAL_WINDOWS.morning, afternoonWindow=ARRIVAL_WINDOWS.afternoon;
+  const period=(label,b,rows)=>`<div><small>${label} · ${b.s}–${b.e}</small>
+    <strong>${rows.map(x=>esc(x.place)).join(' → ')||'Tempo livre'}</strong></div>`;
+  const link=logMapUrl({path});
+  return `<article class="arrival-card card pad section">
+    <div class="head-row"><div><span class="date">Segunda · 08/02</span><h3>Roma · Centro histórico</h3></div>
+    <button class="btn secondary" data-open="logistica" data-key="8">Logística de 08/02 →</button></div>
+    <div class="arrival-periods">
+      ${period('Manhã',morningWindow,morning)}
+      ${period('Tarde',afternoonWindow,afternoon)}
+    </div>
+    <p>Chegada a Fiumicino às 07h05. Primeiro, imigração, malas e hotel do evento. Almoço das ${ARRIVAL_WINDOWS.lunch.s} às ${ARRIVAL_WINDOWS.lunch.e}. ${exterior?'À tarde, passagem pela fachada do Pantheon antes de Navona. ':''}Volta ao hotel a partir das ${afternoonWindow.e}.</p>
+    <div class="button-row">
+      <button class="decision-link" data-open="passeios" data-key="${ARRIVAL_DATE}">Editar passeios →</button>
+      <button class="decision-link" data-open="previsao" data-key="${ARRIVAL_DATE}">Ver orçamento do dia →</button>
+      ${link?`<a class="decision-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">Caminhada no Google Maps</a>`:''}
+    </div></article>`;
+}

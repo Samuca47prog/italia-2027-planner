@@ -28,7 +28,7 @@ class Planner(unittest.TestCase):
         self.page.on("dialog", lambda d: d.accept())
         # Never load deployment credentials, providers, live data or third-party scripts.
         def intercept(route):
-            if route.request.url.split("#")[0] in {URL, *(ROOT.joinpath(f).as_uri() for f in ("decisions.js","decisions.css"))}:
+            if route.request.url.split("#")[0].split("?")[0] in {URL, *(ROOT.joinpath(f).as_uri() for f in ("decisions.js","decisions.css"))}:
                 route.continue_()
             else:
                 route.abort()
@@ -40,6 +40,54 @@ class Planner(unittest.TestCase):
     def tearDown(self):
         self.page.close()
         self.assertEqual(self.errors, [])
+
+    def test_arrival_schedule(self):
+        stops = [["a9","11:15"],["vp08","11:55"],["a2","14:15"],["x03","15:05"]]
+        self.assertEqual(self.js("dailyVisits(ARRIVAL_DATE).map(x=>[x.a.id,x.time])"), stops)
+        self.assertEqual(self.js("visitWarnings(dailyVisits(ARRIVAL_DATE))"), [])
+        self.assertEqual(self.js("buildLogisticsPlan().days[0].blocks.flatMap(b=>b.planned.flatMap(g=>g.ids))"),
+                         [s[0] for s in stops])
+        self.assertTrue(self.js("dailyVisits(hotelDate(12)).some(x=>x.a.id==='a1')"))
+        self.page.click("#arrivalOverview [data-open=logistica]")
+        text = self.find("#logisticsDetail").inner_text()
+        for word in ["Piazza di Spagna", "Trevi", "Almoço", "Navona", "Campo de", "16:30"]:
+            self.assertIn(word, text)
+        self.js("visitSet('a2','planTime','13:10')")
+        self.assertTrue(self.js("visitWarnings(dailyVisits(ARRIVAL_DATE)).some(w=>w.includes('almoço'))"))
+
+    def test_arrival_changes_propagate(self):
+        self.page.click("#arrivalOverview [data-open=passeios]")
+        self.assertEqual(self.find("#visitDay").input_value(), "2027-02-08")
+        self.assertTrue(self.find("#visit-a2").is_visible())
+        self.js("visitSet('a2','planDate',hotelDate(12));showTab('mapa')")
+        self.assertNotIn("Navona", self.find("#arrivalMap").inner_text())
+        self.assertNotIn("Pantheon", self.find("#arrivalMap a").get_attribute("href"))
+        self.assertFalse(self.js("activeRouteEntries(ARRIVAL_DATE).some(x=>x.title.includes('Navona'))"))
+        self.assertTrue(self.js("activeRouteEntries(hotelDate(12)).some(x=>x.visitId==='a2')"))
+        self.assertFalse(self.js("buildLogisticsPlan().days[0].blocks.some(b=>b.planned.some(g=>g.ids.includes('a2')))"))
+        self.js("state.routePlans.italia_completa.items[0].notes='Nota pessoal';save()")
+        self.page.reload()
+        self.assertTrue(self.js("activeRouteEntries(ARRIVAL_DATE).some(x=>x.notes==='Nota pessoal')"))
+        self.assertFalse(self.js("activeRouteEntries(ARRIVAL_DATE).some(x=>x.title==='Trevi e Escadaria Espanhola')"))
+
+    def test_arrival_budget(self):
+        self.page.click("#arrivalOverview [data-open=previsao]")
+        self.assertEqual(self.js("filteredDailyPlans().map(d=>[d.date,d.food,d.transport,d.hotel,d.total])"),
+                         [["2027-02-08",40,6,0,46]])
+        self.js("resetDailyBudgetFilters()")
+        self.assertEqual(self.js("filteredDailyPlans().length"),11)
+        self.assertEqual(self.js("allDailyPlans().filter(d=>d.hotel>0).length"),9)
+        self.assertEqual(self.js("roundCents(sum(allDailyPlans().map(d=>d.total)))"),self.js("estimate()"))
+        self.js("state.dailyOverrides[ARRIVAL_DATE]={food:31,transport:10}")
+        self.assertEqual(self.js("allDailyPlans()[0].total"),41)
+        self.assertEqual(self.js("TRANSPORT_URBAN.find(t=>t.date===8).target"),10)
+        self.assertEqual(self.js("roundCents(sum(allDailyPlans().map(d=>d.total)))"),self.js("estimate()"))
+        total=self.js("transportResearchBudget().total")
+        self.js("state.expenses.push({id:'trem-fco-in-8',amount:28,date:ARRIVAL_DATE,category:'transport'})")
+        self.assertAlmostEqual(self.js("transportResearchBudget().total"),total+28)
+        self.js("newExpenseFor(ARRIVAL_DATE)")
+        self.assertEqual(self.find("#expenseDate").input_value(),"2027-02-08")
+        self.assertEqual(self.find("#expenseCategory").input_value(),"food")
 
     def test_navigation(self):
         tabs = self.js("Array.from(document.querySelectorAll('.nav .tab'),el=>el.dataset.tab)")
