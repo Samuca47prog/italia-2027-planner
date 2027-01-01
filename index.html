@@ -494,7 +494,7 @@
 
 <section id="passeios" class="panel hidden">
  <div class="head-row"><div><h2>Passeios e ingressos</h2><p class="sub">Planeje a visita, compare ingressos e registre compras para duas pessoas.</p></div><button type="button" class="btn" onclick="addCustomAttraction()">+ Nova atração</button></div>
- <div id="visitSummary"></div>
+ <div class="button-row" role="group" aria-label="Visões de passeios"><button type="button" class="btn" id="visitViewPlan" aria-pressed="true" onclick="setVisitView('plan')">Planejamento</button><button type="button" class="btn secondary" id="visitViewPriority" aria-pressed="false" onclick="setVisitView('priority')">Prioridade de reserva</button></div><div id="visitPlanView"><div id="visitSummary"></div>
  <div class="card pad section"><h3>Cenários de passeios</h3><p class="note">Estimativas para o casal, sem alimentação nem deslocamentos. Preços não verificados individualmente são aproximações editáveis. O cenário máximo é uma programação intensa mas plausível, não a soma de todo o catálogo; horários ainda dependem de vagas, filas, abertura e deslocamentos. Reservas confirmadas permanecem fixas.</p><div id="visitScenarios" class="transport-plan-grid"></div><p class="note">Futebol é uma alternativa, não um custo acumulado: margem hipotética inicial de €160/casal (editável no catálogo); confirme preço, partida e horário. Não incluído nos cenários.</p></div>
  <div class="card pad section"><div class="head-row"><div><h3>Agenda de atrações</h3><p class="note">Plano recomendado inicial. Editar os campos não registra pagamento. Confirmar reserva lança o valor no orçamento e sincroniza com a nuvem. Valores para o casal; ingressos disponíveis e aberturas de fevereiro precisam ser reconfirmados.</p></div></div>
  <div class="visit-filters"><label>Cidade <select id="visitCity" onchange="renderVisitBookings()"><option value="all">Todas</option><option>Roma</option><option>Vaticano</option><option>Nápoles</option><option>Florença</option><option>Pisa</option><option>Bolonha</option><option>Milão</option><option>Verona</option></select></label>
@@ -503,7 +503,7 @@
  <label>Pesquisar<input id="visitSearch" placeholder="Nome da atração" oninput="renderVisitBookings()"></label></div>
  <div id="visitWarnings"></div><div id="visitList" class="visit-list"></div></div>
  <div class="card pad section"><h3>Resumo de passeios por cidade</h3><p class="note">Valores em euros para duas pessoas. O sugerido usa a recomendação inicial; o planejado acompanha as atrações selecionadas e os valores dos cards. O gasto usa os pagamentos registrados. O valor por pessoa é uma divisão do total previsto por dois.</p><div id="visitCityTable"></div></div><div class="card pad section"><h3>Distribuição por dia e cidade</h3><div id="visitByDay"></div></div>
- <div class="button-row"><button class="btn secondary" onclick="showTab('atracoes')">Guia de atrações</button><button class="btn secondary" onclick="showTab('financeiro')">Orçamento geral</button></div>
+ </div><div id="visitPriorityView" class="hidden"><div class="card pad section"><h3>Prioridade de reserva</h3><p class="note">Ordem sugerida conforme a necessidade de reserva e abertura das vendas. Confira disponibilidade no canal oficial. Valores para o casal; confirmar utiliza os mesmos cards e orçamento.</p><div id="prioritySummary" class="transport-plan-grid"></div><label>Situação <select id="priorityFilter" onchange="renderVisitPriority()"><option value="all">Todas</option><option value="now">Verificar agora</option><option value="waiting">Aguardando abertura</option><option value="decide">A decidir</option><option value="booked">Confirmadas</option></select></label><div id="priorityList"></div></div></div><div class="button-row"><button class="btn secondary" onclick="showTab('atracoes')">Guia de atrações</button><button class="btn secondary" onclick="showTab('financeiro')">Orçamento geral</button></div>
 </section>
 
 
@@ -1744,6 +1744,55 @@ const VISIT_PRIORITY={
  a16:{rank:2,label:'Média',reason:'A cúpula tem acesso com horário reservado; confira condições do passe escolhido.',url:'https://duomo.firenze.it/en/'},
  x49:{rank:2,label:'Média',reason:'Estádio e museu. Confira o ingresso, ponto de encontro e duração da visita.',url:'https://www.sansirostadium.com/'}
 };
+
+const PRIORITY_RESERVATION={
+ m6:{rank:1,label:'Muito alta',reason:'Reserva obrigatória; vendas de janeiro a abril de 2027 abertas desde dezembro. Verifique vagas.',url:'https://cenacolovinciano.org/en/'},
+ a4:{rank:1,label:'Muito alta',reason:'Reserva de horário obrigatória; vendas abrem 30 dias antes. Arena e subterrâneo dependem de vagas.',url:'https://colosseo.it/en/opening-times-and-tickets/',days:30},
+ x22:{rank:2,label:'Alta',reason:'Reserva recomendada; considere o retorno de Pisa.',url:'https://www.galleriaaccademiafirenze.it/en/tickets/'},
+ f26:{rank:2,label:'Alta',reason:'Cúpula exige horário; passe não alterável nem reembolsável.',url:'https://duomo.firenze.it/en/919/plan-your-visit-to-florence-duomo-monumental-complex'},
+ a13:{rank:2,label:'Alta',reason:'Escolha o horário e confira disponibilidade no canal oficial.',url:'https://tickets.museivaticani.va/'},
+ a20:{rank:2,label:'Alta',reason:'Subida à torre com horário marcado; confirme pacote e vagas.',url:'https://www.opapisa.it/en/'},
+ np03:{rank:2,label:'Alta',reason:'Entradas limitadas; confira vagas e trens para Nápoles.',url:'https://www.museosansevero.it/en/plan-your-visit/opening-hours-fees'},
+ vp06:{rank:2,label:'Alta',reason:'Casa de Julieta exige reserva mesmo com Verona Card; confira horário da Arena.',url:'https://www.visitverona.it/en/explore/culture-at-an-affordable-price'},
+ a24:{rank:3,label:'Média',reason:'Reserva recomendada caso optem pelo museu.',url:'https://www.uffizi.it/en/tickets'},
+ m1:{rank:3,label:'Média',reason:'Compare passes e horários para catedral e terraços.',url:'https://www.duomomilano.it/en/'},
+ x26:{rank:3,label:'Média',reason:'Confira reserva e tipos de visita ao Teatro Anatômico.',url:'https://www.bolognawelcome.com/en/experiences/331861/Palazzo-dell-Archiginnasio-and-Teatro-Anatomico'},
+ x49:{rank:3,label:'Média',reason:'Consulte o comprovante do San Siro.',url:'https://www.sansirostadium.com/'}
+};
+let visitView='plan';
+function setVisitView(view){
+ visitView=view==='priority'?'priority':'plan';
+ document.getElementById('visitPlanView').classList.toggle('hidden',visitView!=='plan');
+ document.getElementById('visitPriorityView').classList.toggle('hidden',visitView!=='priority');
+ for(const [id,active] of [['visitViewPlan',visitView==='plan'],['visitViewPriority',visitView==='priority']]){const b=document.getElementById(id);b.setAttribute('aria-pressed',String(active));b.classList.toggle('secondary',!active);}
+ if(visitView==='priority')renderVisitPriority();
+}
+function priorityOpenDate(date,days){if(!date||!days)return '';const d=new Date(date+'T12:00:00Z');if(Number.isNaN(d.getTime()))return '';d.setUTCDate(d.getUTCDate()-days);return d.toISOString().slice(0,10);}
+function priorityStatus(x,p){
+ if(x.r.reserved)return 'booked';if(!x.selected)return 'decide';
+ const open=priorityOpenDate(x.date,p.days),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ return open&&today<open?'waiting':'now';
+}
+function priorityGoCard(id){
+ setVisitView('plan');document.getElementById('visitCity').value='all';document.getElementById('visitDay').value='all';document.getElementById('visitStatus').value='all';
+ const a=ATTRACTIONS.find(a=>a.id===id);document.getElementById('visitSearch').value=a?.name||'';renderVisitBookings();document.getElementById('visitList').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderVisitPriority(){
+ const host=document.getElementById('priorityList');if(!host)return;
+ const filter=document.getElementById('priorityFilter').value;
+ const records=Object.entries(PRIORITY_RESERVATION).map(([id,p])=>{const a=ATTRACTIONS.find(z=>z.id===id);if(!a)return null;const x=visitEntry(a);return {id,p,x,status:priorityStatus(x,p),opening:priorityOpenDate(x.date,p.days)};}).filter(Boolean);
+ const labels={now:'Verificar agora',waiting:'Aguardando abertura',decide:'A decidir',booked:'Confirmada'};
+ document.getElementById('prioritySummary').innerHTML=['now','waiting','decide','booked'].map(k=>'<div class="visit-summary"><span>'+labels[k]+'</span><strong>'+records.filter(r=>r.status===k).length+'</strong></div>').join('');
+ const order={now:0,waiting:1,decide:2,booked:3};
+ const rows=records.filter(r=>filter==='all'||r.status===filter).sort((a,b)=>order[a.status]-order[b.status]||a.p.rank-b.p.rank||a.x.date.localeCompare(b.x.date));
+ host.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>Prioridade / situação</th><th>Atração</th><th>Visita</th><th>Vendas e orientação</th><th>Valor casal</th><th>Ações</th></tr></thead><tbody>'+rows.map(({id,p,x,status,opening})=>{
+ const date=x.date?attractionDayLabel(x.date):'A definir',time=x.time?' · '+x.time:'';
+ const amount=x.receipt?'Pago: '+eur(x.paid):x.r.reserved?'Confirmada · pagamento não registrado':x.price==null?'A confirmar':eur(x.price)+' previsto';
+ const open=opening?'Abertura estimada: '+opening.slice(8,10)+'/'+opening.slice(5,7)+'/'+opening.slice(0,4)+' (confirme horário). ':'';
+ return '<tr><td><strong>'+esc(p.label)+'</strong><br>'+esc(labels[status])+'</td><td><strong>'+esc(x.a.name)+'</strong><br>'+esc(x.a.city)+(x.selected?' · No plano':' · Não selecionada')+'</td><td>'+esc(date+time)+'</td><td>'+esc(open+p.reason)+'</td><td>'+esc(amount)+'</td><td><a href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">Site oficial ↗</a><br><button class="btn secondary" type="button" onclick="priorityGoCard(\''+esc(id)+'\')">Abrir card</button> '+(x.r.reserved?'':'<button class="btn secondary" type="button" onclick="confirmAttraction(\''+esc(id)+'\')">Confirmar reserva</button>')+'</td></tr>';
+ }).join('')+'</tbody></table></div>':'<p class="note">Nenhuma atração nesta situação.</p>';
+}
+
 function visitEntry(a){
  const r=attractionReview(a.id),p=VISIT_PLAN[a.id]||{},selected=r.reserved||r.planStatus==='selected'||(!r.planStatus&&(p.level==='E'||p.level==='R'));
  const date=r.reserved&&r.bookingDate?r.bookingDate:r.planDate||p.date||r.day||a.date;
@@ -1824,7 +1873,7 @@ function visitWarnings(selected){
  return warnings;
 }
 function renderVisitBookings(){
- const host=document.getElementById('visitList');if(!host)return;renderVisitCityTable();
+ const host=document.getElementById('visitList');if(!host)return;renderVisitCityTable();renderVisitPriority();
  const sel=visitPending(),actual=spent('tickets'),budget=Number(state.estimates.tickets)||0,total=roundCents(actual+sel.total);
  const stats=[['Orçamento de referência',eur(budget)],['Executado',eur(actual)],['Pendente estimado',eur(sel.total)+(sel.unknown?' + '+sel.unknown+' sem preço':'')],['Projeção do meu plano',eur(total)],['Diferença da referência',(total>budget?'+':'')+eur(total-budget)]];
  document.getElementById('visitSummary').innerHTML='<div class="visit-plan-stats">'+stats.map(([k,v])=>'<div class="visit-plan-stat"><span>'+esc(k)+'</span><strong>'+esc(v)+'</strong></div>').join('')+'</div><p class="note">'+sel.selected.length+' atrações no plano · '+sel.selected.filter(x=>x.r.reserved).length+' confirmadas. O valor previsto não altera o orçamento original.</p>';
